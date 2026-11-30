@@ -6,15 +6,13 @@
 import { Priority, questions, activeQuestions, evaluate, unknownLabels, PO_EFFORT_THRESHOLD_PT } from './engine.js';
 
 export const reasonLevel = {
-  'Kritischer produktiver Dienst ausgefallen, schwerwiegende Folgen und keine tragfähige Umgehung.': 4,
-  'Ein produktiver Dienst ist ausgefallen.': 3,
+  'Akuter Vorfall auf einem exponierten System – muss heute begonnen werden.': 4,
   'Akuter oder sofort meldepflichtiger Sicherheits-/Compliance-Vorfall.': 3,
   'Bestätigtes schwerwiegendes Risiko mit zeitnahem Handlungsbedarf.': 3,
   'Schwerwiegende Folgen bei einer kurzfristigen, verbindlichen Frist.': 3,
   'Schwerwiegender Schaden droht innerhalb von 24 Stunden, ohne tragfähige Übergangslösung.': 4,
   'Bestätigtes schwerwiegendes Risiko auf einem exponierten System.': 3,
   'Ein kritischer, zeitnaher Arbeitspfad ist blockiert, und die Folgen sind erheblich.': 3,
-  'Ein produktiver Dienst ist eingeschränkt, und es gibt keine tragfähige Umgehung.': 2,
   'Sicherheitsthema auf einem exponierten System.': 2,
   'Ein kritischer Arbeitspfad ist blockiert. Das zieht nach vorne, hebt allein aber nicht über Major.': 2,
   'Die Auswirkungen sind wesentlich.': 2,
@@ -41,28 +39,34 @@ export const bonusLabel = {
 export const bonusList = bonuses =>
   Object.entries(bonuses || {}).filter(([, n]) => n > 0).map(([key, n]) => ({ key, label: bonusLabel[key] || key, points: n }));
 
-// Bearbeitungsart (Kanban Class of Service): Die Engine rechnet mit den Original-Schlüsseln (Expedite, Fixed Date,
+// Kategorie (Kanban Class of Service): Die Engine rechnet mit den Original-Schlüsseln (Expedite, Fixed Date,
 // Standard, Intangible), die Oberfläche zeigt die deutschen Bezeichner wie im Workshop-Deck.
+// v0.3: «Störung» und «Nicht zuständig» sind Ausstiege – keine Jira-Priorität, kein Label.
 export const serviceLabel = {
   Expedite: 'Sofort',
   'Fixed Date': 'Fester Termin',
   Standard: 'Standard',
-  Intangible: 'Langfristig'
+  Intangible: 'Langfristig',
+  'Störung': 'Störung',
+  'Nicht zuständig': 'Nicht zuständig'
 };
 export const serviceName = s => serviceLabel[s] || s;
 
-// Jira-Label je Bearbeitungsart (Präfix «art-»), damit der Wert direkt ins Ticket kann.
+// Jira-Label je Kategorie (Präfix «kat-»), damit der Wert direkt ins Ticket kann. Ausstiege haben kein Label.
 export const serviceJiraLabel = {
-  Expedite: 'art-sofort',
-  'Fixed Date': 'art-fester-termin',
-  Standard: 'art-standard',
-  Intangible: 'art-langfristig'
+  Expedite: 'kat-sofort',
+  'Fixed Date': 'kat-fester-termin',
+  Standard: 'kat-standard',
+  Intangible: 'kat-langfristig'
 };
 
-// PO einbeziehen? Abgeleitet aus Bearbeitungsart und Aufwand (Workshop-Entscheid, Hybridmodell).
+// PO einbeziehen? Abgeleitet aus Kategorie, Zuständigkeit und Aufwand (Workshop-Entscheid, Hybridmodell).
 // Reine Anzeige – verändert weder Stufe noch Reihenfolge. Rückgabe: { flag: 'Ja' | 'Nein' | 'Klären', text }.
 export function poInvolvement(service, answers = {}) {
   const pt = PO_EFFORT_THRESHOLD_PT;
+  if (service === 'Störung') return { flag: 'Nein', text: 'Der PO wird informiert. Die Störung läuft über den Störungsprozess.' };
+  if (service === 'Nicht zuständig') return { flag: 'Nein', text: 'Zurückgeben. Bei Unklarheit über die Leistungsabgrenzung den PO fragen.' };
+  if (answers.scope === 'unknown') return { flag: 'Ja', text: 'Zuständigkeit klären – der PO entscheidet anhand der Leistungsabgrenzung.' };
   if (service === 'Expedite') return { flag: 'Ja', text: 'Zwingend – der PO entscheidet über das Vorziehen.' };
   if (service === 'Fixed Date') return { flag: 'Ja', text: 'Der PO bestätigt Termin und Kapazität.' };
   if (service === 'Intangible') return { flag: 'Ja', text: 'Der PO führt das übergeordnete Thema (Feature); Massnahmen daraus plant das Team.' };
@@ -71,9 +75,9 @@ export function poInvolvement(service, answers = {}) {
   return { flag: 'Nein', text: `Das Team entscheidet selbst. Ausnahmen: Aufwand über ${pt} Personentage oder unklare Leistungsabgrenzung.` };
 }
 
-// Kurzbeschreibung der Bearbeitungsart – reine Erläuterung.
+// Kurzbeschreibung der Kategorie – reine Erläuterung.
 export const serviceInfo = {
-  Expedite: 'Sofort über den zuständigen Prozess, nicht über die normale Planung.',
+  Expedite: 'Akuter Handlungsbedarf ohne Dienstausfall – vorziehen, der PO entscheidet.',
   'Fixed Date': 'Vom verbindlichen Termin her planen.',
   Intangible: 'Kein Zeitdruck, aber bewusst einplanen.',
   Standard: 'Regulär im Vergleich mit anderen Fällen planen.'
@@ -86,7 +90,9 @@ export const serviceInfo = {
 const levelOf = r => r.priority === null ? -1 : Priority.indexOf(r.priority);
 const skip = new Set(['effort', 'ready', 'confidence']);          // wirken nie auf die Stufe
 // Faktenfragen zuletzt: «Wäre ein Dienst ausgefallen …» ist eine Feststellung, kein Hebel.
-const rank = { impact: 0, deadline: 1, deadlineImpact: 1, deadlineWorkaround: 2, dependency: 3, value: 4, workaround: 5, exposure: 6, security: 7, production: 8 };
+const rank = { impact: 0, deadline: 1, deadlineImpact: 1, deadlineWorkaround: 2, dependency: 3, value: 4, exposure: 6, security: 7 };
+// v0.3: Störung und Zuständigkeit sind Ausstiege, kein Hebel.
+const skipRaise = new Set(['production', 'scope']);
 
 function completions(a, depth = 0) {
   const next = activeQuestions(a).find(q => !(q.id in a));
@@ -101,12 +107,14 @@ function completions(a, depth = 0) {
 }
 
 export function raiseHints(answers, max = 3) {
-  const current = levelOf(evaluate(answers));
+  const now = evaluate(answers);
+  if (now.exit) return { target: null, hints: [] };
+  const current = levelOf(now);
   const target = current + 1;
   if (target > 4) return { target: null, hints: [] };
   const found = [];
   for (const q of activeQuestions(answers)) {
-    if (skip.has(q.id)) continue;
+    if (skip.has(q.id) || skipRaise.has(q.id)) continue;
     for (const [v] of q.options) {
       if (v === 'unknown' || v === answers[q.id]) continue;
       // Antwort ändern, nicht mehr gültige Folgefragen verwerfen, neue Folgefragen durchprobieren.
@@ -118,11 +126,11 @@ export function raiseHints(answers, max = 3) {
       for (const k of path.slice(qi + 1)) if (questions.find(x => x.id === k).when && !(k in answers)) delete base[k];
       for (const c of completions(base)) {
         const r = evaluate(c.a);
-        if (levelOf(r) >= target) found.push({ changes: [[q.id, v], ...c.added], level: levelOf(r) });
+        if (!r.exit && levelOf(r) >= target) found.push({ changes: [[q.id, v], ...c.added], level: levelOf(r) });
       }
     }
   }
-  const fact = h => (['production', 'security'].includes(h.changes[0][0]) ? 1 : 0);
+  const fact = h => (h.changes[0][0] === 'security' ? 1 : 0);
   const label = id => unknownLabels[id] || id;
   const option = (id, v) => (questions.find(q => q.id === id)?.options.find(o => o[0] === v) || [])[1] || v;
   const seen = new Set();

@@ -583,3 +583,7 @@ a.sbb-header__brand { color: inherit; text-decoration: none; }
   .app-compare__body { overflow: visible; }
 }
 .app-info__section > :is(.app-model__diff, .app-model__score, .app-model__sources) { max-width: none; }
+/* v0.3: Ausstieg (Störung / nicht zuständig) */
+.app-result--exit .app-result__num { background: var(--sbb-color-error); }
+.app-result--exit .app-tile { border-left: 0.25rem solid var(--sbb-color-error); }
+.app-example--exit { border-left: 0.25rem solid var(--sbb-color-error); }

@@ -171,9 +171,9 @@ function startView() {
     txt('Beantworte rund zehn Fragen. Der Fragenpfad passt sich deinen Antworten an. Am Ende erhältst du eine begründete Jira-Priorität und eine Empfehlung, wie und in welcher Reihenfolge der Vorgang bearbeitet werden sollte.', 'app-lead'),
     form,
     el('ol', { class: 'app-steps', 'aria-label': 'Ablauf' }, [
-      step(1, 'Fragen beantworten', 'Betrieb, Sicherheit, Frist, Abhängigkeiten, Nutzen, Aufwand.'),
+      step(1, 'Fragen beantworten', 'Zuerst: Störung? Zuständig? Dann Auswirkungen, Sicherheit, Frist, Abhängigkeiten, Nutzen, Aufwand.'),
       step(2, 'Jira-Priorität', 'Blocker bis Trivial – mit dem Kriterium, das die Stufe bestimmt.'),
-      step(3, 'Bearbeitung', 'Behandlungsart und Position im Vergleich mit anderen Fällen.')
+      step(3, 'Bearbeitung', 'Kategorie, PO-Einbezug und Position im Vergleich mit anderen Fällen.')
     ]),
     el('p', { class: 'sbb-text-xs app-muted app-mt-4 app-mb-0' }, ['Bei einem akuten Betriebs- oder Sicherheitsfall gilt der zuständige Prozess. Der Assistent ersetzt ihn nicht. ', el('a', { href: 'bewertungslogik.html' }, 'So wird bewertet')])
   );
@@ -266,6 +266,23 @@ function resultView() {
 
   if (result.alerts.length) wiz.append(notification('error', result.alerts, 'Eskalationshinweise', { role: 'alert', 'data-test': 'alerts' }));
 
+  // ---- v0.3: Ausstieg (Störung, nicht zuständig) – kein Jira-Fall, keine Priorität, kein Label ----
+  if (result.exit) {
+    const isStoerung = result.exit === 'stoerung';
+    wiz.append(el('section', { class: 'app-result app-result--exit', 'aria-labelledby': 'r1' }, [
+      el('div', { class: 'app-result__head' }, [el('span', { class: 'app-result__num', 'aria-hidden': 'true' }, '!'), el('h2', { id: 'r1', class: 'sbb-title sbb-title--3' }, 'Nicht im Board')]),
+      el('div', { class: 'app-tiles' }, [
+        el('div', { class: 'app-tile' }, [el('span', { class: 'app-label', 'data-test': 'priority-label' }, 'Jira-Priorität'), el('strong', { class: 'app-tile__value', 'data-test': 'priority' }, 'Keine'), txt(isStoerung ? 'Störungen werden nicht im Board bewertet.' : 'Der Vorgang wird nicht im Board eingeplant.', 'sbb-text-xs app-muted app-mb-0')]),
+        el('div', { class: 'app-tile' }, [el('span', { class: 'app-label' }, 'Kategorie'), el('strong', { class: 'app-tile__value', 'data-test': 'service' }, serviceName(result.service)), txt(result.treatment, 'sbb-text-xs app-muted app-mb-0', { 'data-test': 'treatment' })])
+      ]),
+      poRow(result.service),
+      el('p', { class: 'sbb-text-s app-muted app-mt-4 app-mb-0', 'data-test': 'reason' }, result.reasons[0]),
+      el('span', { class: 'app-visually-hidden', 'data-test': 'confidence' }, '–')
+    ]));
+    appendAnswersAndActions(result, position);
+    return;
+  }
+
   // ---- Ergebnis 1: Jira-Priorität ----
   const reasons = result.reasons.map(r => {
     const p = reasonPriority(r);
@@ -313,7 +330,7 @@ function resultView() {
     el('div', { class: 'app-result__head' }, [el('span', { class: 'app-result__num', 'aria-hidden': 'true' }, '2'), el('h2', { id: 'r2', class: 'sbb-title sbb-title--3' }, 'Bearbeitungsempfehlung')]),
     txt(result.treatment, 'app-treatment', { 'data-test': 'treatment' }),
     el('div', { class: 'app-tiles' }, [
-      el('div', { class: 'app-tile' }, [el('span', { class: 'app-label' }, 'Bearbeitungsart'), el('strong', { class: 'app-tile__value', 'data-test': 'service' }, serviceName(result.service)), txt(serviceInfo[result.service] || '', 'sbb-text-xs app-muted app-mb-0'), el('a', { class: 'sbb-text-xs', href: 'modelle.html#classes-of-service' }, 'Was bedeutet «' + serviceName(result.service) + '»?')]),
+      el('div', { class: 'app-tile' }, [el('span', { class: 'app-label' }, 'Kategorie'), el('strong', { class: 'app-tile__value', 'data-test': 'service' }, serviceName(result.service)), txt(serviceInfo[result.service] || '', 'sbb-text-xs app-muted app-mb-0'), el('a', { class: 'sbb-text-xs', href: 'modelle.html#classes-of-service' }, 'Was bedeutet «' + serviceName(result.service) + '»?')]),
       el('div', { class: 'app-tile' + (position ? '' : ' app-tile--pending') }, [el('span', { class: 'app-label' }, 'Vergleichsreihenfolge'), el('strong', { class: 'app-tile__value', 'data-test': 'position' }, compareValue), txt(compareHint, 'sbb-text-xs app-muted app-mb-0', { 'data-test': position ? undefined : 'gates' })])
     ]),
     poRow(result.service),
@@ -328,6 +345,11 @@ function resultView() {
       : null
   ]));
 
+  appendAnswersAndActions(result, position);
+}
+
+// Unterer Teil der Auswertung: Verweis auf die Erklärung, «Deine Antworten», Aktionen (auch für Ausstiege).
+function appendAnswersAndActions(result, position) {
   // Verweis auf die ausführliche Erklärung (eigene Seite; der Entwurf bleibt über sessionStorage erhalten).
   wiz.append(el('div', { class: 'app-explain-link' }, [
     txt('Wie kommt diese Empfehlung zustande? Alle Regeln, Punkte und Modelle – mit Beispielen.'),
@@ -401,7 +423,7 @@ function comparisonView() {
   );
   if (!cases.length) body.append(el('div', { class: 'app-empty' }, 'Bewerte einen Fall und füge ihn der Liste hinzu. Ab zwei Fällen siehst du, welcher zuerst bearbeitet werden sollte.'));
 
-  const { ordered, pending } = orderCases(cases);
+  const { ordered, pending, excluded } = orderCases(cases);
   const remove = index => () => {
     const [gone] = cases.splice(index, 1);
     if (gone === savedCase) { savedCase = null; saved = false; }
@@ -431,6 +453,9 @@ function comparisonView() {
     el('ol', { class: 'app-rows' }, ordered.map((c, n) => row(c, String(n + 1), serviceName(c.result.service)))));
   if (pending.length) body.append(el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, 'Noch zu klären'),
     el('ul', { class: 'app-rows' }, pending.map(c => row(c, '?', c.result.gates.join(' · '), true))));
+  // v0.3: Störungen und fremde Vorgänge – gespeichert zur Nachvollziehbarkeit, ohne Platz in der Reihenfolge.
+  if (excluded.length) body.append(el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, 'Nicht im Board'),
+    el('ul', { class: 'app-rows' }, excluded.map(c => row(c, '–', serviceName(c.result.service), true))));
 
   if (cases.length) {
     foot.append(el('div', { class: 'sbb-action-group sbb-action-group--end' }, confirmClear
@@ -457,10 +482,16 @@ function render(focus = false) {
   saveDraft();
 }
 
-// PO einbeziehen? + Jira-Label (kopierbar). Reine Anzeige, abgeleitet aus Bearbeitungsart und Aufwand.
+// PO einbeziehen? + Jira-Label (kopierbar). Reine Anzeige, abgeleitet aus Kategorie, Zuständigkeit und Aufwand.
 function poRow(service) {
   const po = poInvolvement(service, a);
   const label = serviceJiraLabel[service];
+  if (!label) {   // Ausstieg: kein Label
+    return el('div', { class: 'app-po app-po--nein' }, [
+      el('div', { class: 'app-po__main' }, [el('span', { class: 'app-label' }, 'PO einbeziehen?'), el('strong', { class: 'app-po__flag', 'data-test': 'po-flag' }, po.flag), txt(po.text, 'sbb-text-xs app-muted app-mb-0', { 'data-test': 'po-text' })]),
+      el('div', { class: 'app-jira-label' }, [el('span', { class: 'app-label' }, 'Jira-Label'), el('span', { class: 'app-jira-label__row sbb-text-xs app-muted', 'data-test': 'jira-label' }, 'kein Label – nicht im Board')])
+    ]);
+  }
   const code = el('code', { class: 'app-jira-label__code', 'data-test': 'jira-label' }, label);
   const copy = el('button', { type: 'button', class: 'sbb-mini-button', 'aria-label': `Label ${label} kopieren`, title: 'Kopieren', click: async () => {
     try { await navigator.clipboard.writeText(label); copy.classList.add('is-done'); copy.setAttribute('aria-label', 'Kopiert'); setTimeout(() => { copy.classList.remove('is-done'); copy.setAttribute('aria-label', `Label ${label} kopieren`); }, 1500); }

@@ -9,15 +9,25 @@ let works = true;
 const valid = x => x && typeof x.name === 'string' && x.result && 'score' in x.result && Array.isArray(x.result.gates);
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+// v0.3: Alte Antworten auf das heutige Regelwerk abbilden. Ein Ausfall oder eine Einschränkung aus v0.2 ist heute
+// eine Störung (Schritt 0); die entfallene Umgehungsfrage wird verworfen; die Zuständigkeit gilt als gegeben.
+function migrate(a) {
+  const m = { ...a };
+  if (['degraded', 'outage', 'criticalOutage'].includes(m.production)) m.production = 'yes';
+  delete m.workaround;
+  if (m.production !== 'yes' && !('scope' in m)) m.scope = 'yes';
+  return m;
+}
+
 export function loadCases() {
   try {
     const previous = JSON.parse(localStorage.getItem(storageKey) || '[]');
     if (!Array.isArray(previous)) return [];
-    return previous.filter(valid).map(c => ({
-      ...c,
-      id: c.id || newId(),
-      result: c.answers ? evaluate(c.answers) : c.result   // Fälle ohne Antworten (aus v0.1) bleiben, wie sie sind
-    }));
+    return previous.filter(valid).map(c => {
+      const answers = c.answers ? migrate(c.answers) : null;
+      return { ...c, answers: answers || c.answers, id: c.id || newId(),
+        result: answers ? evaluate(answers) : c.result };   // Fälle ohne Antworten (aus v0.1) bleiben, wie sie sind
+    });
   } catch { works = false; return []; }
 }
 

@@ -1,41 +1,39 @@
 // Dokumentation der Bewertungslogik für bewertungslogik.html – enthält KEINE Regeln.
 // Jede Zeile hat ein Beispiel (Antworten). test/docs.test.mjs rechnet jedes Beispiel mit der Engine nach:
-// Stufe, Begründungstext, Bearbeitungsart, Zuschlag, Hinweis und Belastbarkeit müssen exakt stimmen.
+// Stufe, Begründungstext, Kategorie, Zuschlag, Hinweis und Belastbarkeit müssen exakt stimmen.
 // So kann die Erklärung nicht still von der Engine abweichen.
 
 // Ausgangslage, die selbst keine Regel ausser «Auswirkungen minimal» (Trivial) auslöst.
-export const NEUTRAL = { production: 'none', impact: 'minimal', security: 'none', deadline: 'none', dependency: 'none', value: 'low', effort: 'medium', ready: 'yes', confidence: 'high' };
+export const NEUTRAL = { production: 'none', scope: 'yes', impact: 'minimal', security: 'none', deadline: 'none', dependency: 'none', value: 'low', effort: 'medium', ready: 'yes', confidence: 'high' };
 
 // Fragen: wann sie erscheinen und worauf sie wirken.
 export const questionMeta = {
-  production: { when: 'immer', affects: ['Stufe', 'Bearbeitungsart', 'Hinweise'] },
+  production: { when: 'immer', affects: ['Ausstieg «Störung»'], v03: true },
+  scope: { when: 'immer', affects: ['Ausstieg «Nicht zuständig»', 'Startklar', 'PO'], v03: true },
   impact: { when: 'immer', affects: ['Stufe'] },
-  security: { when: 'immer', affects: ['Stufe', 'Bearbeitungsart', 'Hinweise'] },
-  exposure: { when: 'Sicherheit = «relevant» oder «bestätigt, planbar»', affects: ['Stufe', 'Hinweise'], v02: true },
-  workaround: { when: 'ein Dienst ist eingeschränkt oder ausgefallen', affects: ['Stufe'] },
-  deadline: { when: 'immer', affects: ['Stufe', 'Bearbeitungsart', 'Reihenfolge'] },
-  deadlineImpact: { when: 'es gibt eine Frist', affects: ['Stufe', 'Bearbeitungsart', 'Reihenfolge'] },
+  security: { when: 'immer', affects: ['Stufe', 'Kategorie', 'Hinweise'] },
+  exposure: { when: 'Sicherheit = «relevant», «bestätigt, planbar» oder «akuter Vorfall»', affects: ['Stufe', 'Kategorie', 'Hinweise'], v02: true },
+  deadline: { when: 'immer', affects: ['Stufe', 'Kategorie', 'Reihenfolge'] },
+  deadlineImpact: { when: 'es gibt eine Frist', affects: ['Stufe', 'Reihenfolge'] },
   deadlineWorkaround: { when: 'Frist ≤ 24 h und schwerwiegende Folgen', affects: ['Stufe', 'Hinweise'], v02: true },
   dependency: { when: 'immer', affects: ['Stufe', 'Reihenfolge'] },
-  value: { when: 'immer', affects: ['Stufe', 'Bearbeitungsart'] },
-  effort: { when: 'immer', affects: ['Reihenfolge'] },
+  value: { when: 'immer', affects: ['Stufe', 'Kategorie'] },
+  effort: { when: 'immer', affects: ['Reihenfolge', 'PO'] },
   ready: { when: 'immer', affects: ['Startklar'] },
   confidence: { when: 'immer', affects: ['Belastbarkeit'] }
 };
 
 // Stufenregeln. reason = Begründungstext, den die Auswertung zeigt (wörtlich aus der Engine).
 export const levelRules = [
-  { level: 4, rule: 'Kritischer produktiver Dienst ausgefallen, Auswirkungen schwerwiegend und keine tragfähige Umgehungslösung', reason: 'Kritischer produktiver Dienst ausgefallen, schwerwiegende Folgen und keine tragfähige Umgehung.', ex: { production: 'criticalOutage', impact: 'severe', workaround: 'no' } },
   { level: 4, rule: 'Schwerwiegender Schaden droht innerhalb von 24 Stunden, und es gibt keine Übergangslösung', reason: 'Schwerwiegender Schaden droht innerhalb von 24 Stunden, ohne tragfähige Übergangslösung.', ex: { deadline: 'day', deadlineImpact: 'severe', deadlineWorkaround: 'no' }, v02: true },
-  { level: 3, rule: 'Ein produktiver Dienst ist ausgefallen (ohne alle Blocker-Bedingungen)', reason: 'Ein produktiver Dienst ist ausgefallen.', ex: { production: 'outage', workaround: 'yes' } },
-  { level: 3, rule: 'Akuter oder meldepflichtiger Sicherheits- oder Compliance-Vorfall', reason: 'Akuter oder sofort meldepflichtiger Sicherheits-/Compliance-Vorfall.', ex: { security: 'incident' } },
+  { level: 4, rule: 'Akuter Sicherheitsvorfall auf einem exponierten System – muss heute begonnen werden', reason: 'Akuter Vorfall auf einem exponierten System – muss heute begonnen werden.', ex: { security: 'incident', exposure: 'external' }, v03: true },
+  { level: 3, rule: 'Akuter oder meldepflichtiger Sicherheits- oder Compliance-Vorfall (nicht exponiert)', reason: 'Akuter oder sofort meldepflichtiger Sicherheits-/Compliance-Vorfall.', ex: { security: 'incident', exposure: 'internal' } },
   { level: 3, rule: 'Bestätigtes schwerwiegendes Risiko mit zeitnahem Handlungsbedarf', reason: 'Bestätigtes schwerwiegendes Risiko mit zeitnahem Handlungsbedarf.', ex: { security: 'urgent' } },
   { level: 3, rule: 'Bestätigtes schwerwiegendes Risiko auf einem exponierten System', reason: 'Bestätigtes schwerwiegendes Risiko auf einem exponierten System.', ex: { security: 'confirmed', exposure: 'external' }, v02: true },
   { level: 3, rule: 'Verbindliche Frist innerhalb von 7 Tagen mit schwerwiegenden Folgen', reason: 'Schwerwiegende Folgen bei einer kurzfristigen, verbindlichen Frist.', ex: { deadline: 'week', deadlineImpact: 'severe' } },
   { level: 3, rule: 'Kritischer Arbeitspfad blockiert, und die Folgen sind erheblich (Auswirkungen wesentlich oder schwerwiegend, oder Frist ≤ 7 Tage mit erheblichen Folgen)', reason: 'Ein kritischer, zeitnaher Arbeitspfad ist blockiert, und die Folgen sind erheblich.', ex: { dependency: 'critical', impact: 'material' }, v02: true },
   { level: 2, rule: 'Auswirkungen wesentlich', reason: 'Die Auswirkungen sind wesentlich.', ex: { impact: 'material' } },
   { level: 2, rule: 'Auswirkungen schwerwiegend', reason: 'Die Auswirkungen sind schwerwiegend.', ex: { impact: 'severe' } },
-  { level: 2, rule: 'Dienst eingeschränkt, und es gibt keine tragfähige Umgehungslösung', reason: 'Ein produktiver Dienst ist eingeschränkt, und es gibt keine tragfähige Umgehung.', ex: { production: 'degraded', workaround: 'no' }, v02: true },
   { level: 2, rule: 'Bestätigtes schwerwiegendes Risiko, planbar und nicht exponiert', reason: 'Bestätigtes schwerwiegendes Risiko, das nach aktuellen Angaben planbar ist.', ex: { security: 'confirmed', exposure: 'internal' } },
   { level: 2, rule: 'Sicherheitsthema (nicht bestätigt) auf einem exponierten System', reason: 'Sicherheitsthema auf einem exponierten System.', ex: { security: 'relevant', exposure: 'external' }, v02: true },
   { level: 2, rule: 'Verbindliche Frist mit erheblichen Folgen – oder mit schwerwiegenden Folgen ab dem 8. Tag', reason: 'Eine verbindliche Frist hat erhebliche oder schwerwiegende Verzögerungsfolgen.', ex: { deadline: 'later', deadlineImpact: 'severe' } },
@@ -47,17 +45,23 @@ export const levelRules = [
   { level: 0, rule: 'Auswirkungen minimal (und keine andere Regel greift)', reason: 'Die Auswirkungen sind minimal.', ex: {} }
 ];
 
-// Bearbeitungsart: die erste zutreffende gilt.
+// Kategorie: die erste zutreffende gilt. Ausstiege (Störung, nicht zuständig) stehen in exitRules.
 export const serviceRules = [
-  { service: 'Expedite', rule: 'Ein produktiver Dienst ist ausgefallen, oder es liegt ein akuter bzw. meldepflichtiger Sicherheitsvorfall vor.', ex: { production: 'outage', workaround: 'yes' } },
-  { service: 'Fixed Date', rule: 'Es gibt eine verbindliche Frist mit erheblichen oder schwerwiegenden Folgen – oder die Folgen sind noch unklar (im Zweifel zählt die Frist).', ex: { deadline: 'week', deadlineImpact: 'material' }, v02: true },
-  { service: 'Intangible', rule: 'Langfristig wesentlicher Nutzen – und kein gestörter Dienst, kein bestätigtes Risiko, keine Abhängigkeit, keine Frist.', ex: { value: 'long' } },
-  { service: 'Standard', rule: 'Alles andere. Auch eine Frist ohne erhebliche Folgen bleibt Standard.', ex: { deadline: 'day', deadlineImpact: 'limited' } }
+  { service: 'Expedite', rule: 'Akuter Handlungsbedarf ohne Dienstausfall: akuter bzw. meldepflichtiger Vorfall, bestätigtes Risiko mit zeitnahem Handlungsbedarf, oder bestätigtes Risiko auf einem exponierten System.', ex: { security: 'urgent' }, v03: true },
+  { service: 'Fixed Date', rule: 'Es gibt eine verbindliche Frist. Die Folgen bestimmen Stufe und Zuschlag, nicht die Kategorie.', ex: { deadline: 'day', deadlineImpact: 'limited' }, v03: true },
+  { service: 'Intangible', rule: 'Langfristig wesentlicher Nutzen – und kein bestätigtes Risiko, keine Abhängigkeit, keine Frist.', ex: { value: 'long' } },
+  { service: 'Standard', rule: 'Alles andere.', ex: { effort: 'small' } }
+];
+
+// v0.3, Schritt 0: Was nicht ins Board gehört, bekommt keine Jira-Priorität, kein Label und keinen Platz.
+export const exitRules = [
+  { exit: 'stoerung', service: 'Störung', rule: 'Ein produktiver Dienst ist ungeplant ausgefallen oder eingeschränkt.', ex: { production: 'yes' } },
+  { exit: 'fremd', service: 'Nicht zuständig', rule: 'Der Vorgang liegt nicht in der Zuständigkeit des Teams.', ex: { production: 'none', scope: 'no' } }
 ];
 
 // Zuschläge für die Reihenfolge innerhalb einer Stufe.
 export const bonusRules = [
-  { key: 'expedite', points: 35, rule: 'Bearbeitungsart Sofort (Dienst ausgefallen oder akuter Vorfall)', ex: { production: 'outage', workaround: 'yes' } },
+  { key: 'expedite', points: 35, rule: 'Kategorie Sofort (akuter Vorfall, zeitkritisches oder exponiertes bestätigtes Risiko)', ex: { security: 'urgent' } },
   { key: 'deadline', points: 24, rule: 'Wirksame Frist innerhalb von 24 Stunden', ex: { deadline: 'day', deadlineImpact: 'material' } },
   { key: 'deadline', points: 16, rule: 'Wirksame Frist nach 24 Stunden bis in 7 Tagen', ex: { deadline: 'week', deadlineImpact: 'material' } },
   { key: 'deadline', points: 8, rule: 'Wirksame Frist ab dem 8. Tag', ex: { deadline: 'later', deadlineImpact: 'material' } },
@@ -77,6 +81,7 @@ export const confidenceRules = [
 
 // Startklar-Prüfung (Gates).
 export const gateRules = [
+  { gate: 'Zuständigkeit klären', rule: 'Zuständigkeit = «Unklar»', ex: { scope: 'unknown' }, v03: true },
   { gate: 'Noch nicht startklar', rule: 'Startklar = «Nein»', ex: { ready: 'no' } },
   { gate: 'Startklarheit offen', rule: 'Startklar = «Unklar»', ex: { ready: 'unknown' } },
   { gate: 'Entscheidungsgrundlage klären', rule: 'Belastbarkeit «Niedrig»', ex: { confidence: 'low' } }
@@ -84,8 +89,8 @@ export const gateRules = [
 
 // Hinweise. prefix = Anfang des Hinweistextes in der Auswertung; live = erscheint schon im Fragenpfad.
 export const alertRules = [
-  { when: 'Ein produktiver Dienst ist ausgefallen', prefix: 'Produktiver Dienstausfall', live: true, ex: { production: 'outage', workaround: 'yes' } },
-  { when: 'Akuter oder meldepflichtiger Sicherheitsvorfall', prefix: 'Akuter oder meldepflichtiger Fall', live: true, ex: { security: 'incident' } },
+  { when: 'Störung (Dienst ausgefallen oder eingeschränkt)', prefix: 'Störung', live: true, ex: { production: 'yes' } },
+  { when: 'Akuter oder meldepflichtiger Sicherheitsvorfall', prefix: 'Akuter oder meldepflichtiger Fall', live: true, ex: { security: 'incident', exposure: 'internal' } },
   { when: 'Schwerwiegender Schaden droht in 24 h, ohne Übergangslösung', prefix: 'Unmittelbar drohender', live: true, ex: { deadline: 'day', deadlineImpact: 'severe', deadlineWorkaround: 'no' } },
   { when: 'Schaden droht in 24 h, Übergangslösung unklar', prefix: 'Übergangslösung klären', live: false, ex: { deadline: 'day', deadlineImpact: 'severe', deadlineWorkaround: 'unknown' } },
   { when: 'Bestätigtes Risiko mit zeitnahem Handlungsbedarf', prefix: 'Schwerwiegendes zeitkritisches', live: false, ex: { security: 'urgent' } },
@@ -95,20 +100,23 @@ export const alertRules = [
 
 // PO einbeziehen? (Hybridmodell: Team entscheidet selbst, PO bei Sofort, Fester Termin, Langfristig und grossem Aufwand).
 export const poRules = [
-  { service: 'Expedite', flag: 'Ja', when: 'immer', ex: { production: 'outage', workaround: 'yes' } },
+  { service: 'Expedite', flag: 'Ja', when: 'immer', ex: { security: 'urgent' } },
   { service: 'Fixed Date', flag: 'Ja', when: 'immer', ex: { deadline: 'week', deadlineImpact: 'material' } },
   { service: 'Intangible', flag: 'Ja', when: 'immer – der PO führt das übergeordnete Thema', ex: { value: 'long' } },
   { service: 'Standard', flag: 'Ja', when: 'Aufwand gross (über der Schwelle)', ex: { effort: 'large' } },
   { service: 'Standard', flag: 'Klären', when: 'Aufwand unklar', ex: { effort: 'unknown' } },
-  { service: 'Standard', flag: 'Nein', when: 'sonst – Ausnahme: Leistungsabgrenzung unklar (Team meldet)', ex: {} }
+  { service: 'Standard', flag: 'Nein', when: 'sonst – Ausnahme: Leistungsabgrenzung unklar (Team meldet)', ex: {} },
+  { service: 'Standard', flag: 'Ja', when: 'Zuständigkeit «Unklar» (unabhängig von der Kategorie)', ex: { scope: 'unknown' } },
+  { service: 'Störung', flag: 'Nein', when: 'wird informiert', ex: { production: 'yes' } }
 ];
 
 // Durchgerechnete Beispiele (werden auf der Seite live mit der Engine berechnet).
 export const examples = [
-  { title: 'Kritischer Dienst steht', ex: { production: 'criticalOutage', impact: 'severe', workaround: 'no', dependency: 'multiple', value: 'high' }, note: 'Alle drei Blocker-Bedingungen sind erfüllt. Expedite und die wartenden Teams ziehen zusätzlich nach vorne.' },
+  { title: 'Dienst teilweise ausgefallen', ex: { production: 'yes' }, note: 'Schritt 0 greift: Das ist eine Störung und gehört in den Störungsprozess, nicht ins Board. Keine Priorität, kein Label.' },
+  { title: 'Kritische Schwachstelle, nur intern erreichbar', ex: { security: 'urgent', impact: 'material' }, note: 'Bestätigtes Risiko mit zeitnahem Handlungsbedarf: Critical und Sofort – auch ohne Dienstausfall. Der PO entscheidet über das Vorziehen.' },
   { title: 'Sicherheitsvorfall, Lage noch unklar', ex: { security: 'incident', impact: 'unknown', confidence: 'low' }, note: 'Der Hinweis erscheint sofort. Die Stufe ist vorläufig, deshalb steht der Fall unter «Noch zu klären» statt in der Reihenfolge.' },
   { title: 'Zertifikat läuft in 5 Tagen ab', ex: { impact: 'limited', deadline: 'week', deadlineImpact: 'material', value: 'medium', effort: 'small' }, note: 'Die Frist hat erhebliche Folgen (Testfenster) – das hebt auf Major und macht daraus Fixed Date.' },
   { title: 'Schnittstelle, zwei Teams warten', ex: { impact: 'limited', dependency: 'multiple', value: 'high' }, note: 'Gleiche Stufe wie das Zertifikat. Die wirksame Frist (+16) wiegt in der Reihenfolge mehr als die Abhängigkeit (+5).' },
-  { title: 'Frist morgen, kaum Nachteile', ex: { impact: 'limited', deadline: 'day', deadlineImpact: 'limited', value: 'medium' }, note: 'Die «Fristfalle»: Ein nahes Datum allein hebt nicht an, wenn ein Verpassen kaum Folgen hat.' },
-  { title: 'Technische Schulden abbauen', ex: { value: 'long', effort: 'large' }, note: 'Langfristig wichtig, aber ohne Zeitdruck: Intangible. So bleibt es sichtbar, statt liegen zu bleiben.' }
+  { title: 'Interner Report, Frist heute, Folgen begrenzt', ex: { impact: 'limited', deadline: 'day', deadlineImpact: 'limited' }, note: 'Die «Fristfalle»: Ein nahes Datum allein hebt nicht an – Minor. Die Kategorie ist trotzdem Fester Termin, damit der Termin im Board sichtbar bleibt.' },
+  { title: 'Prozessverbesserung, 6 Personentage', ex: { value: 'long', effort: 'large' }, note: 'Langfristig wichtig, ohne Zeitdruck: Major und Langfristig. Der PO führt das übergeordnete Thema.' }
 ];
