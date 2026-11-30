@@ -66,7 +66,7 @@ const coreKeys = ['production','impact','security','exposure','deadline','deadli
 const exitResult = exit => ({
   exit, priority:null, confidence:null,
   service: exit==='stoerung' ? 'Störung' : 'Nicht zuständig',
-  alerts: exit==='stoerung' ? ['Störung: über den Störungsprozess melden. Nicht über das Board, keine normale Planung.'] : [],
+  alerts: exit==='stoerung' ? ['Störung: über den Störungsprozess melden. Nicht über das Board, keine normale Planung.'] : [], notes:[],
   gates:[], score:null, bonuses:{expedite:0,deadline:0,dependency:0,effort:0},
   treatment: exit==='stoerung' ? 'Über den Störungsprozess melden. Nicht über das Board, keine normale Planung.'
     : 'An das zuständige Team oder den zuständigen Prozess zurückgeben. Nicht im Board einplanen.',
@@ -128,11 +128,15 @@ export const evaluate = a => {
   if(a.security==='unknown' || a.production==='unknown') alerts.push('Betriebs- oder Sicherheitslage klären. Bei Verdacht auf einen akuten Fall direkt den zuständigen Prozess nutzen.');
   // v0.3: Sofort (Expedite) = akuter Handlungsbedarf ohne Dienstausfall: Vorfall, zeitkritisches Risiko, bestätigtes Risiko auf exponiertem System.
   const expedite = incident || a.security==='urgent' || (a.security==='confirmed' && exposed);
-  // v0.2 (Lücke 7) machte Fixed Date von den Fristfolgen abhängig. v0.3: Jede verbindliche Frist ist Fester Termin –
-  // die Fristfrage filtert unverbindliche Zieldaten bereits aus; die Folgen bestimmen Stufe und Zuschlag, nicht die Kategorie.
-  const service = expedite ? 'Expedite' : hasDate ? 'Fixed Date' :
+  // v0.2 (Lücke 7): Fester Termin nur bei einer wirksamen Frist (erhebliche oder schwerwiegende Folgen).
+  // Sind die Fristfolgen unklar, bleibt Fester Termin – im Zweifel die Frist ernst nehmen. Eine Frist ohne erhebliche
+  // Folgen ist ein Zieldatum: Kategorie Standard, mit Hinweis (notes).
+  const service = expedite ? 'Expedite' : deadlineRelevant || (hasDate && a.deadlineImpact==='unknown') ? 'Fixed Date' :
     a.value==='long' && a.production==='none' && ['none','relevant'].includes(a.security)
       && a.dependency==='none' && a.deadline==='none' ? 'Intangible' : 'Standard';
+  // Hinweise ohne Eskalationscharakter (v0.3).
+  const notes = [];
+  if(hasDate && a.deadlineImpact==='limited') notes.push('Frist ohne erhebliche Folgen – Zieldatum, kein Fester Termin.');
   const gates = [];
   if(a.scope==='unknown') gates.push('Zuständigkeit klären');   // v0.3
   if(a.ready!=='yes') gates.push(a.ready==='no' ? 'Noch nicht startklar' : 'Startklarheit offen');
@@ -153,7 +157,7 @@ export const evaluate = a => {
     criticalDep ? 'Zeitnah mit den abhängigen Arbeiten abstimmen.' :
     service==='Intangible' ? 'Bewusst einplanen, damit die langfristige Verbesserung nicht liegen bleibt.' :
     'Im Vergleich mit den übrigen startklaren Fällen einplanen.';
-  return {exit:null,priority:level===null ? null : Priority[level],confidence,service,alerts,gates,score,bonuses,treatment,
+  return {exit:null,priority:level===null ? null : Priority[level],confidence,service,alerts,notes,gates,score,bonuses,treatment,
     open,reasons:rules.sort((x,y)=>y.level-x.level).map(x=>x.reason)};
 };
 

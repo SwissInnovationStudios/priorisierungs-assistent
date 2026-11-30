@@ -265,6 +265,7 @@ function resultView() {
   }
 
   if (result.alerts.length) wiz.append(notification('error', result.alerts, 'Eskalationshinweise', { role: 'alert', 'data-test': 'alerts' }));
+  if (result.notes.length) wiz.append(notification('info', result.notes, 'Hinweis', { 'data-test': 'notes' }));
 
   // ---- v0.3: Ausstieg (Störung, nicht zuständig) – kein Jira-Fall, keine Priorität, kein Label ----
   if (result.exit) {
@@ -592,7 +593,17 @@ window.addEventListener('hashchange', followHash);
 document.querySelectorAll('[data-public-url]').forEach(n => { n.textContent = PUBLIC_URL.replace('https://', '').replace('.io/', '.io/\u200B'); n.setAttribute('href', PUBLIC_URL); });
 
 // Offline-Fähigkeit nur auf der veröffentlichten Seite (network-first, siehe sw.js).
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then(reg => reg.update().catch(() => {})).catch(() => {});
+  // Neue Version aktiv (skipWaiting + clients.claim im Service Worker): Seite einmal neu laden, damit sofort der neue
+  // Code läuft. Der laufende Entwurf bleibt erhalten (sessionStorage), gespeicherte Fälle sowieso (localStorage).
+  const hadController = !!navigator.serviceWorker.controller;   // erste Installation: kein Neuladen nötig
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded || !hadController) return;
+    reloaded = true; location.reload();
+  });
+}
 
 loadDraft();
 render();

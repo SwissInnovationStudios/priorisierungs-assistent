@@ -48,9 +48,9 @@ export const levelRules = [
 // Kategorie: die erste zutreffende gilt. Ausstiege (Störung, nicht zuständig) stehen in exitRules.
 export const serviceRules = [
   { service: 'Expedite', rule: 'Akuter Handlungsbedarf ohne Dienstausfall: akuter bzw. meldepflichtiger Vorfall, bestätigtes Risiko mit zeitnahem Handlungsbedarf, oder bestätigtes Risiko auf einem exponierten System.', ex: { security: 'urgent' }, v03: true },
-  { service: 'Fixed Date', rule: 'Es gibt eine verbindliche Frist. Die Folgen bestimmen Stufe und Zuschlag, nicht die Kategorie.', ex: { deadline: 'day', deadlineImpact: 'limited' }, v03: true },
+  { service: 'Fixed Date', rule: 'Es gibt eine verbindliche Frist mit erheblichen oder schwerwiegenden Folgen – oder die Folgen sind noch unklar (im Zweifel zählt die Frist).', ex: { deadline: 'week', deadlineImpact: 'material' }, v02: true },
   { service: 'Intangible', rule: 'Langfristig wesentlicher Nutzen – und kein bestätigtes Risiko, keine Abhängigkeit, keine Frist.', ex: { value: 'long' } },
-  { service: 'Standard', rule: 'Alles andere.', ex: { effort: 'small' } }
+  { service: 'Standard', rule: 'Alles andere. Eine Frist ohne erhebliche Folgen ist ein Zieldatum und bleibt Standard – mit Hinweis.', ex: { deadline: 'day', deadlineImpact: 'limited' } }
 ];
 
 // v0.3, Schritt 0: Was nicht ins Board gehört, bekommt keine Jira-Priorität, kein Label und keinen Platz.
@@ -117,6 +117,6 @@ export const examples = [
   { title: 'Sicherheitsvorfall, Lage noch unklar', ex: { security: 'incident', impact: 'unknown', confidence: 'low' }, note: 'Der Hinweis erscheint sofort. Die Stufe ist vorläufig, deshalb steht der Fall unter «Noch zu klären» statt in der Reihenfolge.' },
   { title: 'Zertifikat läuft in 5 Tagen ab', ex: { impact: 'limited', deadline: 'week', deadlineImpact: 'material', value: 'medium', effort: 'small' }, note: 'Die Frist hat erhebliche Folgen (Testfenster) – das hebt auf Major und macht daraus Fixed Date.' },
   { title: 'Schnittstelle, zwei Teams warten', ex: { impact: 'limited', dependency: 'multiple', value: 'high' }, note: 'Gleiche Stufe wie das Zertifikat. Die wirksame Frist (+16) wiegt in der Reihenfolge mehr als die Abhängigkeit (+5).' },
-  { title: 'Interner Report, Frist heute, Folgen begrenzt', ex: { impact: 'limited', deadline: 'day', deadlineImpact: 'limited' }, note: 'Die «Fristfalle»: Ein nahes Datum allein hebt nicht an – Minor. Die Kategorie ist trotzdem Fester Termin, damit der Termin im Board sichtbar bleibt.' },
+  { title: 'Interner Report, Frist heute, Folgen begrenzt', ex: { impact: 'limited', deadline: 'day', deadlineImpact: 'limited' }, note: 'Die «Fristfalle»: Ein nahes Datum allein hebt nicht an – Minor, Standard. Der Hinweis «Zieldatum, kein Fester Termin» erklärt, warum.' },
   { title: 'Prozessverbesserung, 6 Personentage', ex: { value: 'long', effort: 'large' }, note: 'Langfristig wichtig, ohne Zeitdruck: Major und Langfristig. Der PO führt das übergeordnete Thema.' }
 ];
