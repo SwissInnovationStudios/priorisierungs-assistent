@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèles · Assistant de priorisation</title>
+<meta name="description" content="Les modèles derrière l'Assistant de priorisation – classes of service Kanban, Cost of Delay et WSJF, impact × urgence, priorités Jira, Definition of Ready, confidence et exposition – et comment ils entrent dans le calcul.">
+<!-- OG -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swiss Innovation Studios">
+<meta property="og:locale" content="fr_CH">
+<meta property="og:title" content="Modèles · Assistant de priorisation">
+<meta property="og:description" content="Les modèles derrière l'Assistant de priorisation – classes of service Kanban, Cost of Delay et WSJF, impact × urgence, priorités Jira, Definition of Ready, confidence et exposition – et comment ils entrent dans le calcul.">
+<meta property="og:url" content="https://swissinnovationstudios.github.io/priorisierungs-assistent/modelle.fr.html">
+<meta property="og:image" content="https://swissinnovationstudios.github.io/priorisierungs-assistent/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Assistant de priorisation – pas à pas vers une priorité Jira traçable">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /OG -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-page="modelle" data-lang="fr">
+<a class="app-skip" href="#inhalt" data-i18n="chrome.skip">Aller au contenu</a>
+
+<!-- Lyne: <sbb-header> -->
+<header class="sbb-header">
+  <div class="sbb-header__inner">
+    <a class="sbb-header__brand" href="./" aria-label="Assistant de priorisation – page d'accueil" data-i18n-attr="aria-label:chrome.home">
+      <img class="sbb-header__mark" src="assets/icon.svg" alt="" width="32" height="32">
+      <span class="sbb-header__title"><span data-i18n="chrome.name">Assistant de priorisation</span><span class="sbb-header__sub">Modèles</span></span>
+    </a>
+    <div class="sbb-header__actions">
+      <!-- Header-Link Bewertungslogik -->
+      <a class="sbb-transparent-button app-header-link is-active" href="bewertungslogik.fr.html" data-page="bewertungslogik" aria-label="Logique d'évaluation" data-i18n-attr="aria-label:chrome.logic">
+        <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>
+        <span class="app-hide-s" data-i18n="chrome.logic">Logique d'évaluation</span>
+      </a>
+      <label class="app-lang"><span class="app-visually-hidden" data-i18n="ui.language">Langue</span><select class="app-lang__select" data-lang-select><option value="de" selected>Deutsch</option></select></label>
+      <a class="sbb-secondary-button" href="./" aria-label="Vers l'assistant" data-i18n-attr="aria-label:chrome.toApp">
+        <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span class="app-hide-s" data-i18n="chrome.toApp">Vers l'assistant</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="app-container" id="inhalt" tabindex="-1">
+  <div class="app-info">
+    <div class="app-legal__head">
+      <p class="app-overline">Sur quoi l'assistant s'appuie</p>
+      <h1 class="sbb-title sbb-title--1">Modèles</h1>
+      <p class="app-legal__updated">Sept modèles · simplifiés et combinés</p>
+    </div>
+    <nav class="app-subnav" aria-label="Explications">
+      <a class="app-subnav__link" href="bewertungslogik.fr.html" data-page="bewertungslogik">Logique d'évaluation</a>
+      <a class="app-subnav__link is-active" href="modelle.fr.html" data-page="modelle" aria-current="page">Modèles</a>
+    </nav>
+    <p class="app-info__lead">L'assistant n'invente rien. Il combine des modèles connus de l'exploitation informatique, de Kanban et de la gestion de produit – chacun pour la question à laquelle il répond le mieux. Aucun n'est repris tel quel: là où un modèle calcule avec des montants, des matrices ou des probabilités, l'assistant utilise quelques niveaux et points fixes. Cela le rend moins précis, mais compréhensible pour chaque membre de l'équipe.</p>
+
+    <section class="sbb-card app-info__section" id="ueberblick" aria-labelledby="h-m-ueberblick">
+      <h2 class="app-info__h2" id="h-m-ueberblick">Vue d'ensemble</h2>
+      <div class="app-table-wrap" tabindex="0" role="region" aria-label="Les modèles en bref">
+        <table class="app-table">
+          <caption class="app-visually-hidden">Les modèles en bref</caption>
+          <thead><tr><th scope="col">Modèle</th><th scope="col">Répond à la question</th><th scope="col">Agit dans l'assistant sur</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#jira-prioritaeten"><strong>Priorités Jira</strong></a></td><td>Sur quelle échelle classe-t-on?</td><td>Niveau 0–4 · × 100 dans la valeur de comparaison</td></tr>
+            <tr><td><a href="#auswirkung-dringlichkeit"><strong>Impact × urgence</strong></a> (ITIL)</td><td>Quelle est la gravité du cas, et à quelle vitesse faut-il agir?</td><td>Règles pour la priorité Jira</td></tr>
+            <tr><td><a href="#exposition"><strong>Exposition</strong></a> (inspiré de CVSS)</td><td>Avec quelle facilité une vulnérabilité est-elle exploitable?</td><td>Relève les sujets de sécurité à Major ou Critical</td></tr>
+            <tr><td><a href="#classes-of-service"><strong>Classes of service Kanban</strong></a></td><td>Comment l'élément est-il traité, quand le PO intervient-il?</td><td>Catégorie · Sofort +35</td></tr>
+            <tr><td><a href="#cost-of-delay"><strong>Cost of Delay et WSJF</strong></a></td><td>Qu'est-ce qui passe en premier à l'intérieur d'un niveau?</td><td>Bonus +1 à +24</td></tr>
+            <tr><td><a href="#definition-of-ready"><strong>Definition of Ready</strong></a></td><td>Peut-on commencer tout de suite?</td><td>Prêt à démarrer ou «À clarifier»</td></tr>
+            <tr><td><a href="#belastbarkeit"><strong>Confidence</strong></a> (de RICE)</td><td>Quelle est la sûreté des indications?</td><td>Fiabilité · provisoire</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="app-info__more">La <a href="bewertungslogik.fr.html">logique d'évaluation</a> montre pas à pas comment les parties s'articulent.</p>
+    </section>
+
+    <section class="sbb-card app-info__section app-model" id="jira-prioritaeten" aria-labelledby="h-jira">
+      <p class="app-model__kicker">Échelle</p>
+      <h2 class="app-info__h2" id="h-jira">Priorités Jira</h2>
+      <div class="app-model__grid">
+        <div>
+          <h3 class="app-info__h3">En bref</h3>
+          <p>Jira a longtemps proposé cinq priorités standard: Blocker, Critical, Major, Minor et Trivial. Les versions plus récentes s'appellent par défaut Highest à Lowest; les administrateurs peuvent renommer et compléter les niveaux. Jira lui-même ne définit pas ce qu'un niveau signifie – chaque organisation doit le définir pour elle-même. C'est exactement cette lacune que les règles de l'assistant comblent.</p>
+        </div>
+        <div>
+          <h3 class="app-info__h3">Comment l'assistant l'utilise</h3>
+          <ul class="app-info__list">
+            <li>Les cinq niveaux forment l'échelle des résultats: Trivial = 0, Minor = 1, Major = 2, Critical = 3, Blocker = 4.</li>
+            <li>Ce que chaque niveau signifie est défini par les <a href="bewertungslogik.fr.html#prioritaet">règles</a> – par exemple Blocker seulement en cas de dommage grave aigu ou imminent sans contournement.</li>
+            <li>Dans la valeur de comparaison, chaque niveau compte 100 points. Ainsi, un élément d'un niveau inférieur ne dépasse jamais un niveau supérieur.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="app-model__score"><span>Effet</span> niveau 0–4 · valeur de comparaison = 100 × niveau + bonus</p>
+      <p class="app-model__sources">Pour en savoir plus: <a href="https://www.atlassian.com/blog/jira/organizing-issues-priority-optimize-delivery" target="_blank" rel="noopener">Atlassian: Organizing issues by priority</a> · <a href="https://support.atlassian.com/jira-service-management-cloud/docs/what-are-priority-levels-in-jira-service-management/" target="_blank" rel="noopener">Atlassian: Priority levels</a></p>
+    </section>
+
+    <section class="sbb-card app-info__section app-model" id="auswirkung-dringlichkeit" aria-labelledby="h-itil">
+      <p class="app-model__kicker">Priorité Jira</p>
+      <h2 class="app-info__h2" id="h-itil">Impact × urgence (ITIL)</h2>
+      <div class="app-model__grid">
+        <div>
+          <h3 class="app-info__h3">En bref</h3>
+          <p>Dans la gestion des services informatiques selon ITIL, la priorité d'un incident résulte de deux grandeurs: l'<strong>impact</strong> (quelle est l'ampleur du dommage, combien de personnes sont touchées?) et l'<strong>urgence</strong> (à quelle vitesse faut-il une solution?). Une matrice attribue une priorité à chaque combinaison – impact élevé et urgence élevée donnent la plus haute. ITIL l'utilise surtout pour les pannes; l'assistant transpose l'idée au travail planifiable. Il n'évalue pas les pannes elles-mêmes – elles passent par le processus de gestion des pannes.</p>
+        </div>
+        <div>
+          <h3 class="app-info__h3">Comment l'assistant l'utilise</h3>
+          <ul class="app-info__list">
+            <li>L'<strong>impact</strong> est demandé directement et donne le niveau de base: minimes → Trivial, limitées → Minor, importantes ou graves → Major.</li>
+            <li>L'<strong>urgence</strong> n'est pas posée comme une question, mais déduite de faits concrets: un délai expire-t-il dans 24 heures ou 7 jours, et que se passe-t-il alors? Y a-t-il une solution transitoire d'ici là? Existe-t-il un risque de sécurité aigu?</li>
+            <li>Au lieu d'une matrice, c'est la <strong>règle la plus élevée qui s'applique</strong>. Exemple: délai dans 24 heures + conséquences graves + pas de solution transitoire → Blocker.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="app-model__diff"><strong>Volontairement différent:</strong> une matrice exige que tout le monde comprenne «urgence» de la même manière. Des questions concrètes (panne, contournement, délai, conséquences) laissent moins de marge d'interprétation. Reste ouverte la question de savoir si des conséquences graves devraient à elles seules donner Critical.</p>
+      <p class="app-model__score"><span>Effet</span> détermine la plupart des règles de niveau · voir le <a href="bewertungslogik.fr.html#prioritaet">tableau des règles</a></p>
+      <p class="app-model__sources">Pour en savoir plus: <a href="https://wiki.en.it-processmaps.com/index.php/Checklist_Incident_Priority" target="_blank" rel="noopener">IT Process Wiki: Incident Priority</a></p>
+    </section>
+
+    <section class="sbb-card app-info__section app-model" id="exposition" aria-labelledby="h-expo">
+      <p class="app-model__kicker">Priorité Jira · sécurité</p>
+      <h2 class="app-info__h2" id="h-expo">Exposition (inspiré de CVSS)</h2>
+      <div class="app-model__grid">
+        <div>
+          <h3 class="app-info__h3">En bref</h3>
+          <p>Le Common Vulnerability Scoring System (CVSS), maintenu par FIRST (Forum of Incident Response and Security Teams), décrit la gravité technique d'une vulnérabilité. Il évalue entre autres si une attaque est possible via le réseau et, dans des groupes séparés, si des exploits circulent déjà et à quoi ressemble l'environnement concret. Une valeur technique élevée à elle seule ne dit donc pas encore à quel point c'est urgent dans sa propre exploitation.</p>
+        </div>
+        <div>
+          <h3 class="app-info__h3">Comment l'assistant l'utilise</h3>
+          <ul class="app-info__list">
+            <li>Une seule question complémentaire résume l'idée: <em>accessible de l'extérieur ou exploitation observée?</em> – ou <em>accessible uniquement en interne ou efficacement protégé?</em> Cela correspond en gros aux indications CVSS «Attack Vector: Network» et «Exploit Maturity: Attacked».</li>
+            <li>Elle n'est posée que pour un sujet de sécurité «pertinent» ou «confirmé, planifiable» – là où la réponse change quelque chose.</li>
+            <li>Exposé relève: sujet pertinent → <strong>Major</strong>, risque confirmé → <strong>Critical</strong> et catégorie Sofort, incident aigu → <strong>Blocker</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="app-model__diff"><strong>Volontairement différent:</strong> aucune valeur CVSS n'est calculée. Les incidents aigus et les risques urgents passent de toute façon par des règles propres et par le processus d'annonce compétent.</p>
+      <p class="app-model__score"><span>Effet</span> pertinent + exposé → Major · confirmé + exposé → Critical, Sofort · incident + exposé → Blocker</p>
+      <p class="app-model__sources">Pour en savoir plus: <a href="https://www.first.org/cvss/v4.0/specification-document" target="_blank" rel="noopener">FIRST: CVSS v4.0 Specification</a></p>
+    </section>
+
+    <section class="sbb-card app-info__section app-model" id="classes-of-service" aria-labelledby="h-cos">
+      <p class="app-model__kicker">Catégorie</p>
+      <h2 class="app-info__h2" id="h-cos">Classes of service Kanban</h2>
+      <div class="app-model__grid">
+        <div>
+          <h3 class="app-info__h3">En bref</h3>
+          <p>La méthode Kanban distingue le travail selon la manière dont le retard engendre des coûts. Quatre types de base sont répandus – dans l'assistant avec les noms allemands de l'atelier, qui sont aussi les libellés Jira: <strong>Sofort</strong> (Expedite) pour le travail avec un besoin d'agir aigu qui interrompt tout le reste; <strong>Fester Termin</strong> (Fixed Date) pour le travail où un net désavantage apparaît à partir d'une date; <strong>Standard</strong> pour le travail normal qui doit être terminé dès que possible; <strong>Langfristig</strong> (Intangible) pour le travail sans pression à court terme, mais qui peut devenir coûteux plus tard – par exemple la maintenance ou la dette technique.</p>
+        </div>
+        <div>
+          <h3 class="app-info__h3">Comment l'assistant l'utilise</h3>
+          <div data-render="cos-table"></div>
+        </div>
+      </div>
+      <p class="app-model__diff"><strong>Volontairement différent:</strong> Kanban pilote les classes of service via des couloirs propres, des limites de WIP et des moments de démarrage. L'assistant n'indique que la classe et une recommandation d'action; la manière dont le board s'en sert est décidée par l'équipe. Dans Kanban, Expedite («Sofort») passe avant tout le reste. Dans l'assistant, Sofort signifie «besoin d'agir aigu sans panne de service» – une vulnérabilité critique, un risque nouvellement identifié. Les vraies pannes ne sont pas une catégorie, mais l'étape 0: elles passent par le processus de gestion des pannes et n'apparaissent pas dans le board. Sofort rapporte +35 et ne dépasse ainsi aucun niveau supérieur; le PO décide de la priorisation.</p>
+      <p class="app-model__score"><span>Effet</span> Sofort +35 · Fester Termin: bonus de délai +24 / +16 / +8 · recommandation de traitement</p>
+      <p class="app-model__sources">Pour en savoir plus: <a href="https://kanban.university/glossary/" target="_blank" rel="noopener">Kanban University: Glossary</a> · <a href="https://kanbantool.com/kanban-guide/classes-of-service" target="_blank" rel="noopener">Kanban Tool: Classes of Service</a></p>
+    </section>
+
+    <section class="sbb-card app-info__section app-model" id="cost-of-delay" aria-labelledby="h-cod">
+      <p class="app-model__kicker">Ordre</p>
+      <h2 class="app-info__h2" id="h-cod">Cost of Delay et WSJF</h2>
+      <div class="app-model__grid">
+        <div>
+          <h3 class="app-info__h3">En bref</h3>
+          <p>Le <strong>Cost of Delay</strong> (Don Reinertsen) demande: que coûte-t-il si ce travail est terminé une semaine plus tard? Il résulte de la valeur et de l'urgence. En le divisant par la durée, on obtient un ordre qui minimise le dommage total – le travail court et coûteux d'abord.</p>
+          <p><strong>WSJF</strong> (Weighted Shortest Job First) du Scaled Agile Framework l'estime de manière relative: bénéfice + criticité temporelle + réduction du risque ou opportunités créées, divisé par la taille du travail.</p>
+        </div>
+        <div>
+          <h3 class="app-info__h3">Comment l'assistant l'utilise</h3>
+          <div data-render="cod-table"></div>
+        </div>
+      </div>
+      <p class="app-model__diff"><strong>Volontairement différent:</strong> pas de division par la charge ni de montants. Avec WSJF, la moitié de la charge double la priorité; ici, une petite charge ne fait que départager les égalités (+1). Savoir si cela suffit est une question ouverte de l'atelier. Les bonus sont plafonnés (au plus <span data-render="bonus-max">75</span> points ensemble), pour qu'ils n'ordonnent qu'à <em>l'intérieur</em> d'un niveau. Un élément Major urgent ne dépasse ainsi jamais un élément Critical.</p>
+      <p class="app-model__score"><span>Effet</span> délai +24 / +16 / +8 · dépendance +10 / +5 · petite charge +1</p>
+      <p class="app-model__sources">Pour en savoir plus: <a href="https://blackswanfarming.com/cost-of-delay" target="_blank" rel="noopener">Black Swan Farming: Cost of Delay</a> · <a href="https://framework.scaledagile.com/wsjf/" target="_blank" rel="noopener">SAFe: Weighted Shortest Job First</a></p>
+    </section>
+
+    <section class="sbb-card app-info__section app-model" id="definition-of-ready" aria-labelledby="h-dor">
+      <p class="app-model__kicker">Prêt à démarrer</p>
+      <h2 class="app-info__h2" id="h-dor">Definition of Ready</h2>
+      <div class="app-model__grid">
+        <div>
+          <h3 class="app-info__h3">En bref</h3>
+          <p>Une Definition of Ready fixe ce qui doit être rempli avant qu'une équipe commence un travail – par exemple des exigences clarifiées, des dépendances résolues ou des spécialistes disponibles. Chaque équipe définit ses propres critères. Elle ne fait pas partie du Scrum Guide, mais est une pratique d'équipe répandue. Appliquée trop strictement, elle peut devenir un obstacle qui retarde inutilement le travail.</p>
+        </div>
+        <div>
+          <h3 class="app-info__h3">Comment l'assistant l'utilise</h3>
+          <ul class="app-info__list">
+            <li>Une question: <em>l'élément est-il prêt à démarrer – prérequis, compétences et capacités disponibles?</em></li>
+            <li>«Non» ou «Pas clair» pour la disponibilité au démarrage, «Pas clair» pour la responsabilité → l'élément figure sous <a href="bewertungslogik.fr.html#startklar">«À clarifier»</a> et n'obtient pas de place dans l'ordre.</li>
+            <li>Le niveau et la catégorie restent néanmoins visibles – un Blocker reste un Blocker, même s'il manque encore quelque chose.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="app-model__diff"><strong>Volontairement différent:</strong> pas de liste de contrôle dans l'outil. Ce que «prêt à démarrer» signifie concrètement dans l'équipe relève de l'accord d'équipe.</p>
+      <p class="app-model__score"><span>Effet</span> pas prêt à démarrer → pas de valeur de comparaison</p>
+      <p class="app-model__sources">Pour en savoir plus: <a href="https://agilealliance.org/glossary/definition-of-ready" target="_blank" rel="noopener">Agile Alliance: Definition of Ready</a></p>
+    </section>
+
+    <section class="sbb-card app-info__section app-model" id="belastbarkeit" aria-labelledby="h-conf">
+      <p class="app-model__kicker">Fiabilité</p>
+      <h2 class="app-info__h2" id="h-conf">Confidence (du modèle RICE)</h2>
+      <div class="app-model__grid">
+        <div>
+          <h3 class="app-info__h3">En bref</h3>
+          <p>RICE est un modèle d'évaluation issu de la gestion de produit (Reach, Impact, Confidence, Effort), développé chez Intercom. Le facteur <strong>Confidence</strong> exprime dans quelle mesure les autres estimations sont étayées – environ 100 % pour des données solides, 50 % pour une intuition. Il empêche des idées enthousiasmantes mais non étayées de remonter en tête.</p>
+        </div>
+        <div>
+          <h3 class="app-info__h3">Comment l'assistant l'utilise</h3>
+          <ul class="app-info__list">
+            <li>La dernière question demande ton estimation: élevée, moyenne ou faible.</li>
+            <li>«Pas clair» à une question centrale abaisse automatiquement à <strong>Faible</strong>; «Pas clair» pour la charge ou la disponibilité au démarrage à <strong>Moyenne</strong>.</li>
+            <li>Faible → le niveau est considéré comme <strong>provisoire</strong>, l'élément ne reçoit pas de valeur de comparaison et figure sous «À clarifier».</li>
+          </ul>
+        </div>
+      </div>
+      <p class="app-model__diff"><strong>Volontairement différent:</strong> RICE multiplie par la confidence et réduit ainsi la valeur. L'assistant n'intègre pas la fiabilité dans le niveau; il marque le niveau comme provisoire et ne classe pas l'élément. À noter: une réponse «Pas clair» ne déclenche pas sa règle – un niveau provisoire peut donc être inférieur à la situation réelle et doit être lu comme une borne inférieure.</p>
+      <p class="app-model__score"><span>Effet</span> Élevée / Moyenne / Faible · Faible → provisoire, pas de valeur de comparaison</p>
+      <p class="app-model__sources">Pour en savoir plus: <a href="https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/" target="_blank" rel="noopener">Intercom: RICE – simple prioritization</a></p>
+    </section>
+  </div>
+</main>
+
+<!-- Lyne: <sbb-footer variant="clock-columns"> · identisch in index.html, impressum.html, datenschutz.html, lizenzen.html (Test prüft das) -->
+<footer class="sbb-footer">
+  <div class="sbb-footer__inner">
+    <div class="sbb-footer__grid">
+      <div>
+        <a class="sbb-footer__brand" href="./" aria-label="Assistant de priorisation – page d'accueil" data-i18n-attr="aria-label:chrome.home">
+          <img src="assets/icon.svg" alt="" width="34" height="34">
+          <span><span class="sbb-footer__name" data-i18n="chrome.name">Assistant de priorisation</span><span class="sbb-footer__sub" data-i18n="chrome.prototype">Priorisation en équipe</span></span>
+        </a>
+        <p class="sbb-footer__about" data-i18n="chrome.about">Pas à pas vers une priorité Jira et une catégorie traçables. Pas de connexion à Jira – les éléments enregistrés restent dans ton navigateur.</p>
+      </div>
+      <nav class="sbb-link-list" aria-labelledby="footer-site">
+        <h2 class="sbb-link-list__title" id="footer-site" data-i18n="chrome.site">Site</h2>
+        <a href="./#wizard" data-i18n="ui.start.overline">Évaluer un élément</a>
+        <a href="./#comparison" data-i18n="ui.c.overline">Liste de comparaison</a>
+        <a href="bewertungslogik.fr.html" data-page="bewertungslogik" data-i18n="chrome.logic">Logique d'évaluation</a>
+        <a href="modelle.fr.html" data-page="modelle" data-i18n="chrome.models">Modèles</a>
+        <a href="./#handy" data-i18n="chrome.phone">Sur le smartphone</a>
+      </nav>
+      <nav class="sbb-link-list" aria-labelledby="footer-legal">
+        <h2 class="sbb-link-list__title" id="footer-legal" data-i18n="chrome.legal">Mentions légales</h2>
+        <a href="impressum.html" data-i18n="chrome.imprint">Impressum</a>
+        <a href="datenschutz.html" data-i18n="chrome.privacy">Protection des données</a>
+        <a href="lizenzen.html" data-i18n="chrome.licenses">Licences open source</a>
+        <a href="aenderungen.html" data-i18n="chrome.changes">Modifications</a>
+        <span class="sbb-footer__note" data-lang-only="other" data-i18n="chrome.legalGermanOnly">Mentions légales en allemand uniquement.</span>
+      </nav>
+      <div class="sbb-link-list">
+        <h2 class="sbb-link-list__title" data-i18n="chrome.contact">Contact</h2>
+        <a href="mailto:swissinnovationstudios@gmail.com">swissinnovationstudios@gmail.com</a>
+        <p>Swiss Innovation Studios<br>3013 Bern, <span data-i18n="chrome.switzerland">Suisse</span></p>
+      </div>
+    </div>
+    <div class="sbb-footer__bottom">
+      <span>© 2026 Swiss Innovation Studios · <a href="aenderungen.html" data-version>Version 1.2</a></span>
+      <span>Made with Vanilla JS · Hosted on GitHub Pages</span>
+      <span class="sbb-footer__translated" data-lang-only="other" data-i18n="chrome.translated">Traduit de l'allemand, sans garantie. La version allemande fait foi.</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="js/models-page.js"></script>
+</body>
+</html>
