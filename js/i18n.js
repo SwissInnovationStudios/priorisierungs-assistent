@@ -77,9 +77,11 @@ function mountSelector() {
 export function switchLang(l) {
   if (!LANGS.includes(l) || l === lang) return;
   try { localStorage.setItem(STORAGE_KEY, l); } catch { /* ohne Speicher */ }
-  const page = document.body.dataset.page;                 // z. B. "bewertungslogik" auf Unterseiten
+  // Nur Seiten mit fester Sprache (body data-lang, z. B. bewertungslogik.en.html) haben je Sprache eine eigene Datei.
+  // Startseite und Rechtliches sind eine Datei für alle Sprachen: dort reicht ?lang=.
+  const { page, lang: fixed } = document.body.dataset;
   const url = new URL(location.href);
-  if (page && !GERMAN_ONLY.has(page)) { url.pathname = url.pathname.replace(/[^/]*$/, pageHref(page, l)); url.searchParams.delete('lang'); }
+  if (page && fixed && !GERMAN_ONLY.has(page)) { url.pathname = url.pathname.replace(/[^/]*$/, pageHref(page, l)); url.searchParams.delete('lang'); }
   else url.searchParams.set('lang', l);
   location.assign(url.toString());
 }
