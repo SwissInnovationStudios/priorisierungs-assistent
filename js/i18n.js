@@ -38,7 +38,7 @@ export const has = key => key in dict || key in de;
 
 // Pfad zu einer Unterseite in der aktuellen Sprache: bewertungslogik.html (de) bzw. bewertungslogik.en.html.
 // Rechtliche Seiten gibt es nur auf Deutsch.
-const GERMAN_ONLY = new Set(['impressum', 'datenschutz', 'lizenzen']);
+const GERMAN_ONLY = new Set(['impressum', 'datenschutz', 'lizenzen', 'aenderungen']);
 export const pageHref = (page, l = lang) => (l === 'de' || GERMAN_ONLY.has(page) ? `${page}.html` : `${page}.${l}.html`);
 
 // Statische Texte im HTML: data-i18n="schlüssel" (Textinhalt), data-i18n-attr="attribut:schlüssel[,attribut:schlüssel]",

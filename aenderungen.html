@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Änderungen · Priorisierungs-Assistent</title>
+<meta name="description" content="Was sich am Priorisierungs-Assistenten von Version zu Version geändert hat.">
+<!-- OG -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swiss Innovation Studios">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Änderungen · Priorisierungs-Assistent">
+<meta property="og:description" content="Was sich am Priorisierungs-Assistenten von Version zu Version geändert hat.">
+<meta property="og:url" content="https://swissinnovationstudios.github.io/priorisierungs-assistent/aenderungen.html">
+<meta property="og:image" content="https://swissinnovationstudios.github.io/priorisierungs-assistent/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Priorisierungs-Assistent – Schritt für Schritt zur nachvollziehbaren Jira-Priorität">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /OG -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-page="aenderungen">
+<a class="app-skip" href="#inhalt" data-i18n="chrome.skip">Zum Inhalt</a>
+
+<!-- Lyne: <sbb-header> -->
+<header class="sbb-header">
+  <div class="sbb-header__inner">
+    <a class="sbb-header__brand" href="./" aria-label="Priorisierungs-Assistent – Startseite" data-i18n-attr="aria-label:chrome.home">
+      <img class="sbb-header__mark" src="assets/icon.svg" alt="" width="32" height="32">
+      <span class="sbb-header__title"><span data-i18n="chrome.name">Priorisierungs-Assistent</span><span class="sbb-header__sub">Version 1.1</span></span>
+    </a>
+    <div class="sbb-header__actions">
+      <!-- Header-Link Bewertungslogik -->
+      <a class="sbb-transparent-button app-header-link" href="bewertungslogik.html" data-page="bewertungslogik" aria-label="Bewertungslogik" data-i18n-attr="aria-label:chrome.logic">
+        <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>
+        <span class="app-hide-s" data-i18n="chrome.logic">Bewertungslogik</span>
+      </a>
+      <label class="app-lang"><span class="app-visually-hidden" data-i18n="ui.language">Sprache</span><select class="app-lang__select" data-lang-select><option value="de" selected>Deutsch</option></select></label>
+      <a class="sbb-secondary-button" href="./" aria-label="Zum Assistenten" data-i18n-attr="aria-label:chrome.toApp">
+        <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span class="app-hide-s" data-i18n="chrome.toApp">Zum Assistenten</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="app-container" id="inhalt" tabindex="-1">
+  <div class="app-legal">
+    <div class="app-legal__head">
+      <p class="app-overline">Priorisierungs-Assistent</p>
+      <h1 class="sbb-title sbb-title--1">Änderungen</h1>
+      <p class="app-legal__updated">Aktuell: Version 1.1 · Regelwerk v0.3</p>
+    </div>
+    <div class="sbb-card app-legal__card app-changelog">
+      <p class="app-legal__notice" data-lang-only="other" data-i18n="chrome.germanOnly" hidden>Diese Seite gibt es nur auf Deutsch.</p>
+      <h2 id="v1-1">Version 1.1<span class="app-legal__date">2026-12-04</span></h2>
+      <p>Regelwerk v0.3 (unverändert).</p>
+      <ul>
+        <li><strong>Mehrsprachig:</strong> Deutsch (massgebend) und Englisch. Startsprache aus der Browsersprache, Sprachwahl im Kopf jeder Seite; die Wahl bleibt gespeichert.</li>
+        <li>Übersetzt sind Oberfläche, Begründungen, Hinweise und die Erklärseiten «Bewertungslogik» und «Modelle»; auch der Name des Tools (EN «Prioritisation Assistant»).</li>
+        <li><strong>Nicht übersetzt:</strong> Prioritätsstufen (Blocker … Trivial) und Kategorienamen (Sofort, Fester Termin, Standard, Langfristig) – sie sind die Jira-Labels.</li>
+        <li>Rechtliches bleibt deutsch; in anderen Sprachen mit Hinweis. Übersetzte Seiten tragen im Fuss «aus dem Deutschen übersetzt, ohne Gewähr».</li>
+        <li>Impressum: Formulierung zum Angebot neutralisiert (privates Projekt).</li>
+        <li>Neue Seite «Änderungen» (diese Seite); Versionsnummer im Kopf und im Fuss.</li>
+        <li>Technisch: Engine und Erklärung liefern sprachneutrale Schlüssel; die Parität zum Regelwerk v0.2 wird weiterhin wörtlich geprüft. Mobiler Kopf kompakter.</li>
+      </ul>
+      <h2 id="v1-0">Version 1.0<span class="app-legal__date">2026-11-30</span></h2>
+      <p>Stand nach dem Priorisierungs-Workshop. Regelwerk v0.3.</p>
+      <ul>
+        <li><strong>Schritt 0:</strong> Störungen (ungeplanter Ausfall oder Einschränkung) und Vorgänge ausserhalb der Zuständigkeit werden nicht bewertet – «Nicht im Board», ohne Priorität und Label.</li>
+        <li><strong>Sofort</strong> neu definiert: akuter Handlungsbedarf ohne Dienstausfall. <strong>Blocker</strong> = «muss heute begonnen werden, sonst messbarer Schaden».</li>
+        <li>Begriff «Bearbeitungsart» → <strong>«Kategorie»</strong>, Jira-Label mit Präfix <code>kat-</code> zum Kopieren.</li>
+        <li><strong>«PO einbeziehen?»</strong> in der Auswertung; Aufwand in Personentagen (Schwelle 3 PT).</li>
+        <li>Deutsche Kategorienamen: Sofort, Fester Termin, Standard, Langfristig.</li>
+        <li>Lücke 7 bestätigt: Fester Termin nur bei einer Frist mit erheblichen oder unklaren Folgen; sonst Hinweis «Zieldatum».</li>
+        <li>Service Worker lädt beim nächsten Öffnen zuverlässig die neue Version.</li>
+      </ul>
+      <h2 id="v0-3">Version 0.3<span class="app-legal__date">2026-11-25</span></h2>
+      <ul>
+        <li>Unterseiten <strong>Bewertungslogik</strong> (alle Regeln, live mit der Engine gerechnet) und <strong>Modelle</strong> (Kanban Classes of Service, Cost of Delay/WSJF, ITIL, CVSS, Definition of Ready, RICE).</li>
+        <li>Navigation nur mit Pfeiltasten; Klick auf eine Zeile der Vergleichsliste öffnet den Fall.</li>
+        <li>Neues Icon, Link-Vorschau für Teams (Open Graph), Impressum/Datenschutz/Lizenzen mit Footer.</li>
+        <li>Vergleichsliste: nur die Liste scrollt, Boxen gleich hoch.</li>
+      </ul>
+      <h2 id="v0-2">Version 0.2<span class="app-legal__date">2026-11-23</span></h2>
+      <p>Regelwerk v0.2: fünf Lücken aus der Vorbereitung geschlossen (unmittelbar drohender Schaden → Blocker; eingeschränkter Dienst ohne Umgehung ≥ Major; kritische Abhängigkeit allein nur Major; Exposition bei Sicherheitsthemen; Fester Termin nur bei wirksamer Frist).</p>
+      <ul>
+        <li>Live-Meter «Mindeststufe» während der Fragen, «Was würde die Stufe heben?», gespeicherte Fälle bearbeiten.</li>
+        <li>Eigene Prioritäts-Icons.</li>
+      </ul>
+      <h2 id="v0-1">Version 0.1<span class="app-legal__date">2026-11-13</span></h2>
+      <p>Erster Prototyp für den Workshop: Fragenpfad, Jira-Priorität mit Begründung, Bearbeitungsempfehlung, Vergleichsliste im Browser.</p>
+      <p class="app-legal__stamp">Swiss Innovation Studios · 2026</p>
+    </div>
+  </div>
+</main>
+
+<!-- Lyne: <sbb-footer variant="clock-columns"> · identisch in index.html, impressum.html, datenschutz.html, lizenzen.html (Test prüft das) -->
+<footer class="sbb-footer">
+  <div class="sbb-footer__inner">
+    <div class="sbb-footer__grid">
+      <div>
+        <a class="sbb-footer__brand" href="./" aria-label="Priorisierungs-Assistent – Startseite" data-i18n-attr="aria-label:chrome.home">
+          <img src="assets/icon.svg" alt="" width="34" height="34">
+          <span><span class="sbb-footer__name" data-i18n="chrome.name">Priorisierungs-Assistent</span><span class="sbb-footer__sub" data-i18n="chrome.prototype">Priorisierung im Team</span></span>
+        </a>
+        <p class="sbb-footer__about" data-i18n="chrome.about">Schritt für Schritt zu einer nachvollziehbaren Jira-Priorität und Kategorie. Keine Jira-Anbindung – gespeicherte Fälle bleiben in deinem Browser.</p>
+      </div>
+      <nav class="sbb-link-list" aria-labelledby="footer-site">
+        <h2 class="sbb-link-list__title" id="footer-site" data-i18n="chrome.site">Seite</h2>
+        <a href="./#wizard" data-i18n="ui.start.overline">Vorgang bewerten</a>
+        <a href="./#comparison" data-i18n="ui.c.overline">Vergleichsliste</a>
+        <a href="bewertungslogik.html" data-page="bewertungslogik" data-i18n="chrome.logic">Bewertungslogik</a>
+        <a href="modelle.html" data-page="modelle" data-i18n="chrome.models">Modelle</a>
+        <a href="./#handy" data-i18n="chrome.phone">Aufs Handy</a>
+      </nav>
+      <nav class="sbb-link-list" aria-labelledby="footer-legal">
+        <h2 class="sbb-link-list__title" id="footer-legal" data-i18n="chrome.legal">Rechtliches</h2>
+        <a href="impressum.html" data-i18n="chrome.imprint">Impressum</a>
+        <a href="datenschutz.html" data-i18n="chrome.privacy">Datenschutz</a>
+        <a href="lizenzen.html" data-i18n="chrome.licenses">Open-Source-Lizenzen</a>
+        <a href="aenderungen.html" data-i18n="chrome.changes">Änderungen</a>
+        <span class="sbb-footer__note" data-lang-only="other" data-i18n="chrome.legalGermanOnly" hidden>Rechtliche Angaben nur auf Deutsch.</span>
+      </nav>
+      <div class="sbb-link-list">
+        <h2 class="sbb-link-list__title" data-i18n="chrome.contact">Kontakt</h2>
+        <a href="mailto:swissinnovationstudios@gmail.com">swissinnovationstudios@gmail.com</a>
+        <p>Swiss Innovation Studios<br>3013 Bern, <span data-i18n="chrome.switzerland">Schweiz</span></p>
+      </div>
+    </div>
+    <div class="sbb-footer__bottom">
+      <span>© 2026 Swiss Innovation Studios · <a href="aenderungen.html" data-version>Version 1.1</a></span>
+      <span>Made with Vanilla JS · Hosted on GitHub Pages</span>
+      <span class="sbb-footer__translated" data-lang-only="other" data-i18n="chrome.translated" hidden>Aus dem Deutschen übersetzt, ohne Gewähr. Massgebend ist die deutsche Fassung.</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

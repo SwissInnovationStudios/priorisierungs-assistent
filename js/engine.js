@@ -10,7 +10,7 @@
 // Beschriftung der Aufwandsfrage und den Hinweis «PO einbeziehen» – nicht die Stufe.
 export const PO_EFFORT_THRESHOLD_PT = 3;
 
-export const RULESET_VERSION = 'v0.3';   // Anzeige: t('ruleset', {v}) → «Regelwerk v0.3 · Workshop-Entwurf»
+export const RULESET_VERSION = 'v0.3';   // Anzeige: t('ruleset', {app, v}) → «Version 1.1 · Regelwerk v0.3»
 
 export const Priority = ['Trivial','Minor','Major','Critical','Blocker'];
 const unknown = ['unknown','q.unknown'];

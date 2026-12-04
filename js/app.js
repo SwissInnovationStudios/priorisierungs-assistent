@@ -6,6 +6,7 @@ import { reasonPriority, bonusList, serviceInfo, serviceName, serviceJiraLabel, 
 import { loadCases, saveCases, storageAvailable, newId } from './storage.js';
 import { el, prioIcon, chip } from './ui.js';
 import { t, initI18n, pageHref } from './i18n.js';
+import { APP_VERSION } from './version.js';
 
 // Sprache zuerst (lädt ggf. js/lang/<sprache>.js), dann erst zeichnen.
 await initI18n();
@@ -16,7 +17,8 @@ const PUBLIC_URL = 'https://swissinnovationstudios.github.io/priorisierungs-assi
 
 const wiz = document.getElementById('wizard');
 const compare = document.getElementById('comparison');
-document.querySelectorAll('[data-ruleset]').forEach(n => { n.textContent = t('ruleset', { v: RULESET_VERSION }); });
+document.querySelectorAll('[data-ruleset]').forEach(n => { n.textContent = t('ruleset', { app: APP_VERSION, v: RULESET_VERSION }); });
+document.querySelectorAll('[data-version]').forEach(n => { n.textContent = t('version', { app: APP_VERSION }); });
 
 let cases = loadCases();
 let a = {}, name = '', view = 'start', current = null, saved = false;
