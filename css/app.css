@@ -119,11 +119,12 @@ a.sbb-header__brand { color: inherit; text-decoration: none; }
 .sbb-header__sub { display: block; margin-top: 0.15rem; color: var(--app-color-muted); font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sbb-header__actions { display: flex; gap: var(--sbb-spacing-fixed-2x); flex: none; align-items: center; }
 /* Sprachwahl (≈ <sbb-language-menu>): schlankes Select im Stil der Transparent-Buttons */
-.app-lang { display: inline-flex; align-items: center; }
-.app-lang__select { appearance: none; -webkit-appearance: none; min-height: 3rem; padding: 0 2rem 0 1rem; border: var(--sbb-border-width-1x) solid transparent; border-radius: var(--sbb-border-radius-16x); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23212121' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.55rem center / 1rem; color: var(--sbb-color-charcoal); font: inherit; font-size: var(--sbb-typo-scale-0-875x); cursor: pointer; }
+.app-lang { position: relative; display: inline-flex; align-items: center; }
+.app-lang__icon { position: absolute; left: 0.9rem; pointer-events: none; }
+.app-lang__select { appearance: none; -webkit-appearance: none; min-height: 2.5rem; padding: 0 2rem 0 2.5rem; border: var(--sbb-border-width-1x) solid transparent; border-radius: var(--sbb-border-radius-16x); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23212121' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.6rem center / 1rem; color: var(--sbb-color-charcoal); font: inherit; font-weight: 700; font-size: var(--sbb-typo-scale-0-875x); line-height: 1.2; cursor: pointer; transition: background-color .15s; }
 .app-lang__select:hover { background-color: var(--sbb-color-milk); }
 .app-lang__select:focus-visible { outline: 2px solid var(--sbb-color-primary); outline-offset: 2px; }
-@media (max-width: 36rem) { .app-lang__select { min-height: 2.5rem; padding: 0 1.6rem 0 0.6rem; background-position: right 0.4rem center; } }
+@media (max-width: 36rem) { .app-lang__icon { left: 0.55rem; } .app-lang__select { padding: 0 1.5rem 0 2.1rem; background-position: right 0.35rem center; } }
 
 /* <sbb-card size="l" color="white"> */
 .sbb-card { background: var(--app-color-glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: var(--sbb-border-width-1x) solid var(--app-color-card-border); border-radius: var(--app-radius-card); padding: clamp(1.25rem, 3.2vw, 2rem); min-width: 0; box-shadow: var(--app-shadow); }
