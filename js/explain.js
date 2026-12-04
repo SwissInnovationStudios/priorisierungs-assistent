@@ -1,56 +1,39 @@
 // Darstellungshilfen für die Begründung. Enthält KEINE Bewertungsregeln.
-// Die Engine liefert die Begründungen als Texte (absteigend nach Stufe sortiert) und die Zuschläge als Zahlen.
-// Hier wird nur zugeordnet, welche Prioritätsstufe ein Begründungstext auslöst, damit die Oberfläche zeigen kann,
+// Die Engine liefert die Begründungen als Schlüssel (absteigend nach Stufe sortiert) und die Zuschläge als Zahlen.
+// Hier wird nur zugeordnet, welche Prioritätsstufe ein Begründungsschlüssel auslöst, damit die Oberfläche zeigen kann,
 // welches Kriterium die Stufe bestimmt. test/parity.test.mjs prüft, dass jede mögliche Begründung erfasst ist
 // und die höchste zugeordnete Stufe immer der Engine-Priorität entspricht.
-import { Priority, questions, activeQuestions, evaluate, unknownLabels, PO_EFFORT_THRESHOLD_PT } from './engine.js';
+import { Priority, questions, activeQuestions, evaluate, PO_EFFORT_THRESHOLD_PT } from './engine.js';
 
 export const reasonLevel = {
-  'Akuter Vorfall auf einem exponierten System – muss heute begonnen werden.': 4,
-  'Akuter oder sofort meldepflichtiger Sicherheits-/Compliance-Vorfall.': 3,
-  'Bestätigtes schwerwiegendes Risiko mit zeitnahem Handlungsbedarf.': 3,
-  'Schwerwiegende Folgen bei einer kurzfristigen, verbindlichen Frist.': 3,
-  'Schwerwiegender Schaden droht innerhalb von 24 Stunden, ohne tragfähige Übergangslösung.': 4,
-  'Bestätigtes schwerwiegendes Risiko auf einem exponierten System.': 3,
-  'Ein kritischer, zeitnaher Arbeitspfad ist blockiert, und die Folgen sind erheblich.': 3,
-  'Sicherheitsthema auf einem exponierten System.': 2,
-  'Ein kritischer Arbeitspfad ist blockiert. Das zieht nach vorne, hebt allein aber nicht über Major.': 2,
-  'Die Auswirkungen sind wesentlich.': 2,
-  'Die Auswirkungen sind schwerwiegend.': 2,
-  'Bestätigtes schwerwiegendes Risiko, das nach aktuellen Angaben planbar ist.': 2,
-  'Eine verbindliche Frist hat erhebliche oder schwerwiegende Verzögerungsfolgen.': 2,
-  'Wichtige oder zeitkritische Arbeiten sind von diesem Vorgang abhängig.': 2,
-  'Die Umsetzung bringt wesentlichen Nutzen oder reduziert ein relevantes Risiko.': 2,
-  'Die Auswirkungen sind begrenzt.': 1,
-  'Die Umsetzung bringt einen begrenzten Nutzen.': 1,
-  'Die Auswirkungen sind minimal.': 0
+  'r.incidentExposed': 4, 'r.imminent': 4,
+  'r.incident': 3, 'r.urgent': 3, 'r.deadlineSevereShort': 3, 'r.confirmedExposed': 3, 'r.criticalDepConsequential': 3,
+  'r.relevantExposed': 2, 'r.criticalDep': 2, 'r.impact.material': 2, 'r.impact.severe': 2, 'r.confirmed': 2,
+  'r.deadlineRelevant': 2, 'r.dependency': 2, 'r.valueHigh': 2,
+  'r.impact.limited': 1, 'r.valueMedium': 1,
+  'r.impact.minimal': 0
 };
 
-export const reasonPriority = text => Priority[reasonLevel[text]] ?? null;
+export const reasonPriority = key => Priority[reasonLevel[key]] ?? null;
 
 // Zuschläge der Vergleichsreihenfolge (Bezeichnungen wie im Hilfetext der Referenz).
-export const bonusLabel = {
-  expedite: 'Sofort',
-  deadline: 'wirksame Frist',
-  dependency: 'Abhängigkeit',
-  effort: 'kleiner Aufwand'
-};
-
+// Anzeige: t('bonus.' + key)
 export const bonusList = bonuses =>
-  Object.entries(bonuses || {}).filter(([, n]) => n > 0).map(([key, n]) => ({ key, label: bonusLabel[key] || key, points: n }));
+  Object.entries(bonuses || {}).filter(([, n]) => n > 0).map(([key, n]) => ({ key, label: 'bonus.' + key, points: n }));
 
 // Kategorie (Kanban Class of Service): Die Engine rechnet mit den Original-Schlüsseln (Expedite, Fixed Date,
-// Standard, Intangible), die Oberfläche zeigt die deutschen Bezeichner wie im Workshop-Deck.
-// v0.3: «Störung» und «Nicht zuständig» sind Ausstiege – keine Jira-Priorität, kein Label.
+// Standard, Intangible). Die Anzeigenamen Sofort / Fester Termin / Standard / Langfristig sind in ALLEN Sprachen
+// gleich – sie entsprechen den Jira-Labels, nach denen das Team filtert. Nur die Ausstiege («Störung»,
+// «Nicht zuständig») werden übersetzt (service.stoerung, service.fremd).
 export const serviceLabel = {
   Expedite: 'Sofort',
   'Fixed Date': 'Fester Termin',
   Standard: 'Standard',
-  Intangible: 'Langfristig',
-  'Störung': 'Störung',
-  'Nicht zuständig': 'Nicht zuständig'
+  Intangible: 'Langfristig'
 };
-export const serviceName = s => serviceLabel[s] || s;
+export const serviceKey = { 'Störung': 'service.stoerung', 'Nicht zuständig': 'service.fremd' };
+// Anzeigename; für Ausstiege wird der übergebene Übersetzer verwendet.
+export const serviceName = (s, t = k => k) => serviceLabel[s] || (serviceKey[s] ? t(serviceKey[s]) : s);
 
 // Jira-Label je Kategorie (Präfix «kat-»), damit der Wert direkt ins Ticket kann. Ausstiege haben kein Label.
 export const serviceJiraLabel = {
@@ -61,26 +44,27 @@ export const serviceJiraLabel = {
 };
 
 // PO einbeziehen? Abgeleitet aus Kategorie, Zuständigkeit und Aufwand (Workshop-Entscheid, Hybridmodell).
-// Reine Anzeige – verändert weder Stufe noch Reihenfolge. Rückgabe: { flag: 'Ja' | 'Nein' | 'Klären', text }.
+// Reine Anzeige – verändert weder Stufe noch Reihenfolge. Rückgabe: { flag: 'yes' | 'no' | 'clarify', text: <Schlüssel> }.
+// Anzeige: t('po.' + flag), t(text, { pt: PO_EFFORT_THRESHOLD_PT }).
 export function poInvolvement(service, answers = {}) {
-  const pt = PO_EFFORT_THRESHOLD_PT;
-  if (service === 'Störung') return { flag: 'Nein', text: 'Der PO wird informiert. Die Störung läuft über den Störungsprozess.' };
-  if (service === 'Nicht zuständig') return { flag: 'Nein', text: 'Zurückgeben. Bei Unklarheit über die Leistungsabgrenzung den PO fragen.' };
-  if (answers.scope === 'unknown') return { flag: 'Ja', text: 'Zuständigkeit klären – der PO entscheidet anhand der Leistungsabgrenzung.' };
-  if (service === 'Expedite') return { flag: 'Ja', text: 'Zwingend – der PO entscheidet über das Vorziehen.' };
-  if (service === 'Fixed Date') return { flag: 'Ja', text: 'Der PO bestätigt Termin und Kapazität.' };
-  if (service === 'Intangible') return { flag: 'Ja', text: 'Der PO führt das übergeordnete Thema (Feature); Massnahmen daraus plant das Team.' };
-  if (answers.effort === 'large') return { flag: 'Ja', text: `Aufwand über ${pt} Personentage – vor dem Start beim PO vorlegen.` };
-  if (answers.effort === 'unknown') return { flag: 'Klären', text: `Aufwand noch unbekannt. Ab ${pt} Personentagen ist der PO einzubeziehen.` };
-  return { flag: 'Nein', text: `Das Team entscheidet selbst. Ausnahmen: Aufwand über ${pt} Personentage oder unklare Leistungsabgrenzung.` };
+  if (service === 'Störung') return { flag: 'no', text: 'po.stoerung' };
+  if (service === 'Nicht zuständig') return { flag: 'no', text: 'po.fremd' };
+  if (answers.scope === 'unknown') return { flag: 'yes', text: 'po.scopeUnknown' };
+  if (service === 'Expedite') return { flag: 'yes', text: 'po.expedite' };
+  if (service === 'Fixed Date') return { flag: 'yes', text: 'po.fixedDate' };
+  if (service === 'Intangible') return { flag: 'yes', text: 'po.intangible' };
+  if (answers.effort === 'large') return { flag: 'yes', text: 'po.effortLarge' };
+  if (answers.effort === 'unknown') return { flag: 'clarify', text: 'po.effortUnknown' };
+  return { flag: 'no', text: 'po.standard' };
 }
 
 // Kurzbeschreibung der Kategorie – reine Erläuterung.
+// Anzeige: t(serviceInfo[service])
 export const serviceInfo = {
-  Expedite: 'Akuter Handlungsbedarf ohne Dienstausfall – vorziehen, der PO entscheidet.',
-  'Fixed Date': 'Vom verbindlichen Termin her planen.',
-  Intangible: 'Kein Zeitdruck, aber bewusst einplanen.',
-  Standard: 'Regulär im Vergleich mit anderen Fällen planen.'
+  Expedite: 'serviceInfo.expedite',
+  'Fixed Date': 'serviceInfo.fixedDate',
+  Intangible: 'serviceInfo.intangible',
+  Standard: 'serviceInfo.standard'
 };
 
 // «Was müsste anders sein, damit die Stufe steigt?» – reine Was-wäre-wenn-Rechnung mit der Engine, keine eigenen Regeln.
@@ -89,7 +73,7 @@ export const serviceInfo = {
 // die mindestens die nächsthöhere Stufe erreichen – zuerst einzelne Änderungen, dann Kombinationen.
 const levelOf = r => r.priority === null ? -1 : Priority.indexOf(r.priority);
 const skip = new Set(['effort', 'ready', 'confidence']);          // wirken nie auf die Stufe
-// Faktenfragen zuletzt: «Wäre ein Dienst ausgefallen …» ist eine Feststellung, kein Hebel.
+// Faktenfragen zuletzt: «Wäre es ein Vorfall …» ist eine Feststellung, kein Hebel.
 const rank = { impact: 0, deadline: 1, deadlineImpact: 1, deadlineWorkaround: 2, dependency: 3, value: 4, exposure: 6, security: 7 };
 // v0.3: Störung und Zuständigkeit sind Ausstiege, kein Hebel.
 const skipRaise = new Set(['production', 'scope']);
@@ -131,7 +115,8 @@ export function raiseHints(answers, max = 3) {
     }
   }
   const fact = h => (h.changes[0][0] === 'security' ? 1 : 0);
-  const label = id => unknownLabels[id] || id;
+  // label/value sind Schlüssel (label.<id>, q.<id>.<wert>) – die Oberfläche übersetzt.
+  const label = id => 'label.' + id;
   const option = (id, v) => (questions.find(q => q.id === id)?.options.find(o => o[0] === v) || [])[1] || v;
   const seen = new Set();
   const hints = found

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Priorisierungs-Assistent</title>
-<meta name="description" content="Schritt für Schritt zu einer nachvollziehbaren Jira-Priorität und Bearbeitungsempfehlung. Workshop-Prototyp, keine offizielle Richtlinie.">
+<meta name="description" content="Schritt für Schritt zu einer nachvollziehbaren Jira-Priorität und Bearbeitungsempfehlung. Workshop-Prototyp, keine offizielle Richtlinie." data-i18n-attr="content:chrome.description">
 <!-- OG -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Swiss Innovation Studios">
@@ -31,8 +31,8 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
-<a class="app-skip" href="#wizard">Zum Inhalt</a>
+<body data-page="index">
+<a class="app-skip" href="#wizard" data-i18n="chrome.skip">Zum Inhalt</a>
 
 <!-- Lyne: <sbb-header> -->
 <header class="sbb-header">
@@ -43,17 +43,18 @@
     </div>
     <div class="sbb-header__actions">
       <!-- Header-Link Bewertungslogik -->
-      <a class="sbb-transparent-button app-header-link" href="bewertungslogik.html" aria-label="Bewertungslogik">
+      <a class="sbb-transparent-button app-header-link" href="bewertungslogik.html" data-page="bewertungslogik" aria-label="Bewertungslogik" data-i18n-attr="aria-label:chrome.logic">
         <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>
-        <span class="app-hide-s">Bewertungslogik</span>
+        <span class="app-hide-s" data-i18n="chrome.logic">Bewertungslogik</span>
       </a>
-      <button type="button" class="sbb-transparent-button app-hide-s" id="qr-open">
+      <button type="button" class="sbb-transparent-button app-hide-s" id="qr-open" data-i18n-attr="aria-label:chrome.phone">
         <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h1.5M19.5 14v2"/></svg>
-        Aufs Handy
+        <span data-i18n="chrome.phone">Aufs Handy</span>
       </button>
+      <label class="app-lang"><span class="app-visually-hidden" data-i18n="ui.language">Sprache</span><select class="app-lang__select" data-lang-select><option value="de" selected>Deutsch</option></select></label>
       <button type="button" class="sbb-secondary-button" id="new-case">
         <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        Neuer Fall
+        <span data-i18n="ui.newCase">Neuer Fall</span>
       </button>
     </div>
   </div>
@@ -62,7 +63,7 @@
 <main class="app-container">
   <div class="app-layout">
     <!-- Lyne: <sbb-card size="l"> -->
-    <section id="wizard" class="sbb-card" aria-label="Vorgang bewerten"></section>
+    <section id="wizard" class="sbb-card" aria-label="Vorgang bewerten" data-i18n-attr="aria-label:ui.start.overline"></section>
     <aside id="comparison" class="sbb-card app-sticky" aria-labelledby="compare-title"></aside>
   </div>
 
@@ -75,35 +76,37 @@
   <div class="sbb-footer__inner">
     <div class="sbb-footer__grid">
       <div>
-        <a class="sbb-footer__brand" href="./" aria-label="Priorisierungs-Assistent – Startseite">
+        <a class="sbb-footer__brand" href="./" aria-label="Priorisierungs-Assistent – Startseite" data-i18n-attr="aria-label:chrome.home">
           <img src="assets/icon.svg" alt="" width="34" height="34">
-          <span><span class="sbb-footer__name">Priorisierungs-Assistent</span><span class="sbb-footer__sub">Workshop-Prototyp</span></span>
+          <span><span class="sbb-footer__name">Priorisierungs-Assistent</span><span class="sbb-footer__sub" data-i18n="chrome.prototype">Workshop-Prototyp</span></span>
         </a>
-        <p class="sbb-footer__about">Schritt für Schritt zu einer nachvollziehbaren Jira-Priorität und Kategorie. Keine Jira-Anbindung – gespeicherte Fälle bleiben in deinem Browser.</p>
+        <p class="sbb-footer__about" data-i18n="chrome.about">Schritt für Schritt zu einer nachvollziehbaren Jira-Priorität und Kategorie. Keine Jira-Anbindung – gespeicherte Fälle bleiben in deinem Browser.</p>
       </div>
       <nav class="sbb-link-list" aria-labelledby="footer-site">
-        <h2 class="sbb-link-list__title" id="footer-site">Seite</h2>
-        <a href="./#wizard">Vorgang bewerten</a>
-        <a href="./#comparison">Vergleichsliste</a>
-        <a href="bewertungslogik.html">Bewertungslogik</a>
-        <a href="modelle.html">Modelle</a>
-        <a href="./#handy">Aufs Handy</a>
+        <h2 class="sbb-link-list__title" id="footer-site" data-i18n="chrome.site">Seite</h2>
+        <a href="./#wizard" data-i18n="ui.start.overline">Vorgang bewerten</a>
+        <a href="./#comparison" data-i18n="ui.c.overline">Vergleichsliste</a>
+        <a href="bewertungslogik.html" data-page="bewertungslogik" data-i18n="chrome.logic">Bewertungslogik</a>
+        <a href="modelle.html" data-page="modelle" data-i18n="chrome.models">Modelle</a>
+        <a href="./#handy" data-i18n="chrome.phone">Aufs Handy</a>
       </nav>
       <nav class="sbb-link-list" aria-labelledby="footer-legal">
-        <h2 class="sbb-link-list__title" id="footer-legal">Rechtliches</h2>
-        <a href="impressum.html">Impressum</a>
-        <a href="datenschutz.html">Datenschutz</a>
-        <a href="lizenzen.html">Open-Source-Lizenzen</a>
+        <h2 class="sbb-link-list__title" id="footer-legal" data-i18n="chrome.legal">Rechtliches</h2>
+        <a href="impressum.html" data-i18n="chrome.imprint">Impressum</a>
+        <a href="datenschutz.html" data-i18n="chrome.privacy">Datenschutz</a>
+        <a href="lizenzen.html" data-i18n="chrome.licenses">Open-Source-Lizenzen</a>
+        <span class="sbb-footer__note" data-lang-only="other" data-i18n="chrome.legalGermanOnly" hidden>Rechtliche Angaben nur auf Deutsch.</span>
       </nav>
       <div class="sbb-link-list">
-        <h2 class="sbb-link-list__title">Kontakt</h2>
+        <h2 class="sbb-link-list__title" data-i18n="chrome.contact">Kontakt</h2>
         <a href="mailto:swissinnovationstudios@gmail.com">swissinnovationstudios@gmail.com</a>
-        <p>Swiss Innovation Studios<br>3013 Bern, Schweiz</p>
+        <p>Swiss Innovation Studios<br>3013 Bern, <span data-i18n="chrome.switzerland">Schweiz</span></p>
       </div>
     </div>
     <div class="sbb-footer__bottom">
       <span>© 2026 Swiss Innovation Studios</span>
       <span>Made with Vanilla JS · Hosted on GitHub Pages</span>
+      <span class="sbb-footer__translated" data-lang-only="other" data-i18n="chrome.translated" hidden>Aus dem Deutschen übersetzt, ohne Gewähr. Massgebend ist die deutsche Fassung.</span>
     </div>
   </div>
 </footer>
@@ -112,14 +115,14 @@
 <dialog id="qr-dialog" class="sbb-dialog" aria-labelledby="qr-title">
   <div class="sbb-dialog__inner">
     <div class="sbb-dialog__head">
-      <h2 id="qr-title" class="sbb-title sbb-title--2">Auf dem Handy öffnen</h2>
-      <button type="button" class="sbb-mini-button" id="qr-close" aria-label="Schliessen">
+      <h2 id="qr-title" class="sbb-title sbb-title--2" data-i18n="chrome.qrTitle">Auf dem Handy öffnen</h2>
+      <button type="button" class="sbb-mini-button" id="qr-close" aria-label="Schliessen" data-i18n-attr="aria-label:chrome.close">
         <svg class="app-icon app-icon--s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <img class="app-qr" src="assets/qr.svg" alt="QR-Code zum Priorisierungs-Assistenten" width="320" height="320">
+    <img class="app-qr" src="assets/qr.svg" alt="QR-Code zum Priorisierungs-Assistenten" data-i18n-attr="alt:chrome.qrAlt" width="320" height="320">
     <p class="app-qr-url"><a data-public-url href="#"></a></p>
-    <p class="sbb-text-s app-muted app-mb-0">Code scannen, dann im Browser «Zum Home-Bildschirm» wählen. Die Vergleichsliste bleibt auf dem jeweiligen Gerät.</p>
+    <p class="sbb-text-s app-muted app-mb-0" data-i18n="chrome.qrText">Code scannen, dann im Browser «Zum Home-Bildschirm» wählen. Die Vergleichsliste bleibt auf dem jeweiligen Gerät.</p>
   </div>
 </dialog>
 

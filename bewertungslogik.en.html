@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment logic · Priorisierungs-Assistent</title>
+<meta name="description" content="How the Priorisierungs-Assistent calculates: questions, rules for the Jira priority, reliability, category and order – with worked examples.">
+<!-- OG -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swiss Innovation Studios">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Assessment logic · Priorisierungs-Assistent">
+<meta property="og:description" content="How the Priorisierungs-Assistent calculates: questions, rules for the Jira priority, reliability, category and order – with worked examples.">
+<meta property="og:url" content="https://swissinnovationstudios.github.io/priorisierungs-assistent/bewertungslogik.en.html">
+<meta property="og:image" content="https://swissinnovationstudios.github.io/priorisierungs-assistent/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Priorisierungs-Assistent – Schritt für Schritt zur nachvollziehbaren Jira-Priorität">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /OG -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-page="bewertungslogik" data-lang="en">
+<a class="app-skip" href="#inhalt" data-i18n="chrome.skip">Skip to content</a>
+
+<!-- Lyne: <sbb-header> -->
+<header class="sbb-header">
+  <div class="sbb-header__inner">
+    <a class="sbb-header__brand" href="./" aria-label="Priorisierungs-Assistent – home" data-i18n-attr="aria-label:chrome.home">
+      <img class="sbb-header__mark" src="assets/icon.svg" alt="" width="32" height="32">
+      <span class="sbb-header__title">Priorisierungs-Assistent<span class="sbb-header__sub">Assessment logic</span></span>
+    </a>
+    <div class="sbb-header__actions">
+      <!-- Header-Link Bewertungslogik -->
+      <a class="sbb-transparent-button app-header-link is-active" aria-current="page" href="bewertungslogik.en.html" data-page="bewertungslogik" aria-label="Assessment logic" data-i18n-attr="aria-label:chrome.logic">
+        <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>
+        <span class="app-hide-s" data-i18n="chrome.logic">Assessment logic</span>
+      </a>
+      <label class="app-lang"><span class="app-visually-hidden" data-i18n="ui.language">Language</span><select class="app-lang__select" data-lang-select><option value="de" selected>Deutsch</option></select></label>
+      <a class="sbb-secondary-button" href="./" aria-label="To the assistant" data-i18n-attr="aria-label:chrome.toApp">
+        <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span class="app-hide-s" data-i18n="chrome.toApp">To the assistant</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="app-container" id="inhalt" tabindex="-1">
+  <div class="app-info">
+    <div class="app-legal__head">
+      <p class="app-overline">How the assistant calculates</p>
+      <h1 class="sbb-title sbb-title--1">Assessment logic</h1>
+      <p class="app-legal__updated"><span data-ruleset>Rule set v0.3 · workshop draft</span></p>
+    </div>
+    <nav class="app-subnav" aria-label="Explanations">
+      <a class="app-subnav__link is-active" href="bewertungslogik.en.html" data-page="bewertungslogik" aria-current="page">Assessment logic</a>
+      <a class="app-subnav__link" href="modelle.en.html" data-page="modelle">Models</a>
+    </nav>
+    <p class="app-info__lead">The assistant first checks whether the item belongs in the board at all, and then asks you 10 to 14 questions, depending on the case, from which it derives a recommendation. Every step follows fixed, openly stated rules – this page shows them in full. Tables and examples are generated directly with the same calculation logic the assistant uses. Explanation and result therefore cannot drift apart.</p>
+
+    <nav class="sbb-card app-toc" aria-labelledby="toc-title">
+      <h2 class="app-toc__title" id="toc-title">Contents</h2>
+      <ol class="app-toc__list">
+        <li><a href="#ueberblick">At a glance</a></li>
+        <li><a href="#schritt0">Step 0: Does the item belong in the board?</a></li>
+        <li><a href="#grundsaetze">Principles</a></li>
+        <li><a href="#fragen">The question path</a></li>
+        <li><a href="#prioritaet">Jira priority</a></li>
+        <li><a href="#belastbarkeit">Reliability</a></li>
+        <li><a href="#bearbeitungsart">Category</a></li>
+        <li><a href="#po">Involving the PO and Jira label</a></li>
+        <li><a href="#startklar">Ready or «To be clarified»</a></li>
+        <li><a href="#reihenfolge">Order in the comparison</a></li>
+        <li><a href="#hinweise">Notes and escalation</a></li>
+        <li><a href="#anzeige">Minimum level and «What would raise the level?»</a></li>
+        <li><a href="#beispiele">Worked examples</a></li>
+        <li><a href="#grenzen">Limits and responsibility</a></li>
+      </ol>
+    </nav>
+
+    <section class="sbb-card app-info__section" id="ueberblick" aria-labelledby="h-ueberblick">
+      <h2 class="app-info__h2" id="h-ueberblick"><span class="app-info__num">1</span>At a glance</h2>
+      <p>First, <a href="#schritt0">step 0</a> clarifies whether the item belongs in the board. If so, the assistant calculates four results from your answers – deliberately kept separate so that, for example, effort and urgency do not get mixed up. Independently of this, escalation notes appear as soon as a responsible process applies.</p>
+      <ol class="app-flow">
+        <li class="app-flow__step">
+          <span class="app-flow__num">1</span>
+          <strong class="app-flow__title">Jira priority</strong>
+          <span class="app-flow__text">Blocker to Trivial. The highest matching rule determines the level.</span>
+          <a class="app-flow__model" href="modelle.en.html#jira-prioritaeten">Jira priorities</a>
+          <a class="app-flow__model" href="modelle.en.html#auswirkung-dringlichkeit">Impact × urgency</a>
+        </li>
+        <li class="app-flow__step">
+          <span class="app-flow__num">2</span>
+          <strong class="app-flow__title">Reliability</strong>
+          <span class="app-flow__text">High, Medium or Low. Low means: the level is provisional.</span>
+          <a class="app-flow__model" href="modelle.en.html#belastbarkeit">Confidence</a>
+        </li>
+        <li class="app-flow__step">
+          <span class="app-flow__num">3</span>
+          <strong class="app-flow__title">Category</strong>
+          <span class="app-flow__text">Sofort, Fester Termin, Standard or Langfristig – how the item is handled and when the PO joins in.</span>
+          <a class="app-flow__model" href="modelle.en.html#classes-of-service">Kanban classes of service</a>
+        </li>
+        <li class="app-flow__step">
+          <span class="app-flow__num">4</span>
+          <strong class="app-flow__title">Order</strong>
+          <span class="app-flow__text">Comparison value = 100 × level + bonuses. Only for ready, reliable items.</span>
+          <a class="app-flow__model" href="modelle.en.html#cost-of-delay">Cost of Delay / WSJF</a>
+          <a class="app-flow__model" href="modelle.en.html#definition-of-ready">Definition of Ready</a>
+        </li>
+      </ol>
+      <p class="app-info__more">Which models stand behind this and how they enter the calculation is described in detail under <a href="modelle.en.html">Models</a>.</p>
+    </section>
+
+    <section class="sbb-card app-info__section" id="schritt0" aria-labelledby="h-schritt0">
+      <h2 class="app-info__h2" id="h-schritt0"><span class="app-info__num">2</span>Step 0: Does the item belong in the board? <span class="app-badge">v0.3</span></h2>
+      <p>The first two questions decide whether an assessment takes place at all. Two answers end the assessment immediately – without Jira priority, without label and without a position in the order. Such items appear in the comparison list under «Not in the board».</p>
+      <div data-render="exit-rules"></div>
+      <p><strong>Why incidents are not assessed:</strong> An unplanned outage or degradation goes through the incident process and does not end up in the board as plannable work. That is why the rule set no longer has an «outage» reason – neither for Blocker nor for Sofort. What the assistant assesses is work that can be planned: urgent work too, and work where an outage is <em>looming</em>.</p>
+      <p><strong>Responsibility «Unclear»:</strong> The assessment continues, but the item sits under «To be clarified», and the PO decides based on the service boundary.</p>
+    </section>
+
+    <section class="sbb-card app-info__section" id="grundsaetze" aria-labelledby="h-grundsaetze">
+      <h2 class="app-info__h2" id="h-grundsaetze"><span class="app-info__num">3</span>Principles</h2>
+      <p>Six guiding principles shape the rule set. They explain most of the results that look surprising at first glance.</p>
+      <ul class="app-principles">
+        <li><strong>The highest rule wins.</strong> Reasons are not added up. Limited impact (Minor) and a deadline with material consequences (Major) give Major – not «more than Major».</li>
+        <li><strong>Consequences before dates.</strong> A near date alone makes nothing urgent. What matters is what happens if the deadline is missed.</li>
+        <li><strong>Blocked is not Blocker.</strong> Waiting teams pull an item forward, but a dependency alone gives Major at most. It only becomes Critical if a critical work path is blocked <em>and</em> the consequences are material.</li>
+        <li><strong>Severity is not priority.</strong> For security issues, what counts is confirmed risk, pressure to act and exposure – not the technical severity alone.</li>
+        <li><strong>Effort orders, but does not prioritise.</strong> Small effort earns one point in the order, never a higher level.</li>
+        <li><strong>«Unclear» is allowed.</strong> Instead of guessing, the assistant marks the rating as provisional and asks for clarification. A provisional level is a lower bound: the situation may be more serious.</li>
+      </ul>
+    </section>
+
+    <section class="sbb-card app-info__section" id="fragen" aria-labelledby="h-fragen">
+      <h2 class="app-info__h2" id="h-fragen"><span class="app-info__num">4</span>The question path</h2>
+      <p>Ten questions always appear – the first two are step 0. Up to three follow-up questions are added only if they can change the result – for instance the consequences of a deadline, as soon as there is one. Every question except «Reliability» can be answered with «Unclear / not known».</p>
+      <div data-render="questions"></div>
+    </section>
+
+    <section class="sbb-card app-info__section" id="prioritaet" aria-labelledby="h-prioritaet">
+      <h2 class="app-info__h2" id="h-prioritaet"><span class="app-info__num">5</span>Jira priority: the highest matching rule</h2>
+      <p>Each answer can trigger one or more rules. Each rule stands for a minimum level. The Jira priority is the highest of these levels. All triggered rules appear in the result under «Why this level?»; the decisive one is highlighted.</p>
+      <p>In short, the levels in this rule set mean:</p>
+      <dl class="app-levels">
+        <div><dt data-chip="Blocker"></dt><dd>Must be started today, otherwise measurable damage occurs: a deadline within the next 24 hours with severe consequences and no interim solution, or an acute incident on an exposed system. A service outage is not a Blocker reason – it is an incident (step 0).</dd></div>
+        <div><dt data-chip="Critical"></dt><dd>Acute incident, time-critical or exposed confirmed risk, short-term deadline with severe consequences, critical blockage with material consequences.</dd></div>
+        <div><dt data-chip="Major"></dt><dd>Material impact or material benefit, plannable risks, important dependencies.</dd></div>
+        <div><dt data-chip="Minor"></dt><dd>Limited impact or limited benefit.</dd></div>
+        <div><dt data-chip="Trivial"></dt><dd>Minimal impact, nothing else.</dd></div>
+      </dl>
+      <h3 class="app-info__h3">All rules</h3>
+      <p class="sbb-text-s app-muted">Column «Reason»: this is how the rule appears in the result. <span class="app-badge">v0.2</span> marks rules that were adjusted in the workshop compared with the first prototype.</p>
+      <div data-render="level-rules"></div>
+      <h3 class="app-info__h3">What does not change the level</h3>
+      <p><strong>Effort</strong>, <strong>readiness</strong> and <strong>reliability</strong> never affect the level. They only control whether and where the item appears in the order.</p>
+      <div class="app-model-note" role="note">
+        <span class="app-model-note__label">Models</span>
+        <p><a href="modelle.en.html#auswirkung-dringlichkeit">Impact × urgency</a> (ITIL): impact forms the base level; short deadlines, looming damage and acute risks raise it. <a href="modelle.en.html#jira-prioritaeten">Jira priorities</a>: scale from Trivial (0) to Blocker (4). <a href="modelle.en.html#exposition">Exposure</a>: if the system is reachable from outside, a security issue becomes Major and a confirmed risk becomes Critical.</p>
+        <span class="app-model-note__score">Effect: level 0–4 · × 100 in the comparison value</span>
+      </div>
+    </section>
+
+    <section class="sbb-card app-info__section" id="belastbarkeit" aria-labelledby="h-belastbarkeit">
+      <h2 class="app-info__h2" id="h-belastbarkeit"><span class="app-info__num">6</span>Reliability</h2>
+      <p>Reliability says how certain the rating is. It depends on your self-assessment and on «Unclear» answers. <strong>Core questions</strong> are all questions except effort, readiness and reliability – that is, everything that can determine the level.</p>
+      <div data-render="confidence"></div>
+      <p>If reliability is «Low», «provisional» appears next to the level and the scale is hatched.</p>
+      <p><strong>Important:</strong> An «Unclear» answer does not trigger the corresponding rule. If, for example, the interim solution is still unclear for a deadline within 24 hours with severe consequences, the result is provisionally Critical instead of Blocker. A provisional level is therefore a <em>lower bound</em>. If material consequences are possible: do not wait for the clarification, use the responsible process.</p>
+      <div class="app-model-note" role="note">
+        <span class="app-model-note__label">Model</span>
+        <p><a href="modelle.en.html#belastbarkeit">Confidence</a>, as in the RICE model: how well is the information supported? Unlike RICE, the number is not scaled down – an uncertain item is simply not placed in the order at all.</p>
+        <span class="app-model-note__score">Effect: Low → provisional, no comparison value</span>
+      </div>
+    </section>
+
+    <section class="sbb-card app-info__section" id="bearbeitungsart" aria-labelledby="h-bearbeitungsart">
+      <h2 class="app-info__h2" id="h-bearbeitungsart"><span class="app-info__num">7</span>Category</h2>
+      <p>The category describes <em>how</em> an item is handled – independently of the level. The four categories correspond to the Kanban classes of service; the assistant uses the German names from the workshop in every language, because they are the Jira labels, with the original in brackets. They are checked from top to bottom; the first matching category applies. Since v0.3, <strong>Sofort</strong> means: acute need for action <em>without</em> a service outage – for instance a critical vulnerability or a newly identified risk. An outage is an incident (step 0).</p>
+      <div data-render="service-rules"></div>
+      <div class="app-model-note" role="note">
+        <span class="app-model-note__label">Model</span>
+        <p><a href="modelle.en.html#classes-of-service">Kanban classes of service</a>: four basic types, depending on how the cost of delay builds up over time – Sofort (Expedite), Fester Termin (Fixed Date), Standard, Langfristig (Intangible).</p>
+        <span class="app-model-note__score">Effect: Sofort (Expedite) +35 in the order</span>
+      </div>
+    </section>
+
+    <section class="sbb-card app-info__section" id="po" aria-labelledby="h-po">
+      <h2 class="app-info__h2" id="h-po"><span class="app-info__num">8</span>Involving the PO and Jira label</h2>
+      <p>The team assesses and decides itself – the product owner joins in where they must have the strongest say: for immediate measures, fixed dates, the long-term topics, large effort and unclear responsibility. The category determines this; for «Standard», the effort can change the answer. The threshold is <span data-render="po-threshold">3</span> person-days.</p>
+      <div data-render="po-rules"></div>
+      <p>The Jira label (prefix <code>kat-</code>) is ready to copy in the result, so the category lands directly on the ticket and the board can be filtered by it. The assistant does not ask about an unclear service boundary – that is a reason the team recognises and reports itself.</p>
+    </section>
+
+    <section class="sbb-card app-info__section" id="startklar" aria-labelledby="h-startklar">
+      <h2 class="app-info__h2" id="h-startklar"><span class="app-info__num">9</span>Ready or «To be clarified»</h2>
+      <p>Only an item that could be worked on right away gets a position in the order. If one of the following conditions applies, it appears in the comparison list under «To be clarified» – with the reason. Its level and category remain visible.</p>
+      <div data-render="gates"></div>
+      <div class="app-model-note" role="note">
+        <span class="app-model-note__label">Model</span>
+        <p><a href="modelle.en.html#definition-of-ready">Definition of Ready</a>: ready means that prerequisites, skills and capacity are available.</p>
+        <span class="app-model-note__score">Effect: not ready → no comparison value</span>
+      </div>
+    </section>
+
+    <section class="sbb-card app-info__section" id="reihenfolge" aria-labelledby="h-reihenfolge">
+      <h2 class="app-info__h2" id="h-reihenfolge"><span class="app-info__num">10</span>Order in the comparison</h2>
+      <p>Ready items with sufficient reliability receive a comparison value. The comparison list sorts by it, in descending order.</p>
+      <p class="app-formula"><span>Comparison value</span> = <span>100 × level</span> + <span>bonuses</span></p>
+      <p class="sbb-text-s app-muted">Level: Trivial = 0, Minor = 1, Major = 2, Critical = 3, Blocker = 4.</p>
+      <div data-render="bonus-rules"></div>
+      <p><strong>Why bonuses never skip a level:</strong> All bonuses together add up to at most <span data-render="bonus-max">75</span> points – less than the 100 points of one level. A Major item with all bonuses therefore always ranks behind every Critical item. Bonuses only order <em>within</em> the same level.</p>
+      <p>Ties are resolved by the order of saving. The list only compares the items saved in this browser; it is <strong>not a Jira rank</strong>.</p>
+      <div data-render="ordering-example"></div>
+      <div class="app-model-note" role="note">
+        <span class="app-model-note__label">Model</span>
+        <p><a href="modelle.en.html#cost-of-delay">Cost of Delay and WSJF</a>: what becomes more expensive the longer it waits, and what is done quickly, comes first. Simplified here to fixed bonuses for time criticality, dependencies and effort.</p>
+        <span class="app-model-note__score">Effect: deadline +24/+16/+8 · dependency +10/+5 · small effort +1</span>
+      </div>
+    </section>
+
+    <section class="sbb-card app-info__section" id="hinweise" aria-labelledby="h-hinweise">
+      <h2 class="app-info__h2" id="h-hinweise"><span class="app-info__num">11</span>Notes and escalation</h2>
+      <p>Some situations do not belong in regular planning but in a responsible process. Then a note appears – for acute cases already during the questions, so that nobody waits for the result. A note does not change the level; it says who must be involved now.</p>
+      <div data-render="alerts"></div>
+    </section>
+
+    <section class="sbb-card app-info__section" id="anzeige" aria-labelledby="h-anzeige">
+      <h2 class="app-info__h2" id="h-anzeige"><span class="app-info__num">12</span>Minimum level and «What would raise the level?»</h2>
+      <p>Both are pure displays. They use the same calculation logic and add no rules of their own.</p>
+      <ul class="app-info__list">
+        <li><strong>Minimum level during the questions:</strong> After each «Next», the scale next to the question shows which level the answers so far give at minimum. If it rises, the triggering rule is briefly shown. While answering forwards it can only rise, never fall – further answers can only trigger additional rules.</li>
+        <li><strong>«What would raise the level?»</strong> In the result, the assistant tries the other answers for each answered question (with the new follow-up question if needed) and shows up to three variants that would reach the next higher level. Statements of fact such as «service down» come last – they are not a lever but a fact.</li>
+        <li><strong>Saved items</strong> are recalculated with the current rule set when opened. That way the list does not mix old and new results after a rule change.</li>
+      </ul>
+    </section>
+
+    <section class="sbb-card app-info__section" id="beispiele" aria-labelledby="h-beispiele">
+      <h2 class="app-info__h2" id="h-beispiele"><span class="app-info__num">13</span>Worked examples</h2>
+      <p>These cases are calculated with the assistant's logic when the page loads. Answers not mentioned: no incident, in scope, minimal impact, no security issue, no deadline, no dependency, low benefit, medium effort, ready, reliability high.</p>
+      <div data-render="examples"></div>
+    </section>
+
+    <section class="sbb-card app-info__section" id="grenzen" aria-labelledby="h-grenzen">
+      <h2 class="app-info__h2" id="h-grenzen"><span class="app-info__num">14</span>Limits and responsibility</h2>
+      <ul class="app-info__list">
+        <li><strong>A recommendation, not a decision.</strong> The team assesses itself; in case of conflicts or ambiguity the product owner decides.</li>
+        <li><strong>Processes take precedence.</strong> Operations, incident and security processes apply regardless of the result. The assistant does not replace an escalation.</li>
+        <li><strong>Deliberately simple.</strong> Fixed levels and points instead of monetary amounts and probabilities – traceable rather than precise.</li>
+        <li><strong>Workshop draft.</strong> The rules are a state of discussion, not an official guideline. Open questions are recorded, for example whether severe impact alone should already be Critical.</li>
+      </ul>
+      <details class="sbb-expansion-panel app-mt-4">
+        <summary class="sbb-expansion-panel__header">Changes compared with the first prototype (v0.1)</summary>
+        <div class="sbb-expansion-panel__content">
+          <ul class="app-info__list">
+            <li><strong>Imminent damage</strong> (deadline ≤ 24 h, severe consequences, no interim solution) is now a Blocker; there is a follow-up question and an immediate note for it.</li>
+            <li><strong>Degraded service without workaround</strong> is now at least Major.</li>
+            <li><strong>Critical dependency</strong> alone now only raises to Major; Critical only with material consequences. The bonus remains.</li>
+            <li><strong>Exposure</strong> as a follow-up question for security issues: exposed raises «relevant» to Major and «confirmed» to Critical.</li>
+            <li><strong>Fester Termin (Fixed Date)</strong> only for a deadline with material or unclear consequences.</li>
+          </ul>
+          <p><strong>v0.3</strong> (from the workshop challenge):</p>
+          <ul class="app-info__list">
+            <li><strong>Step 0:</strong> Incidents (unplanned outage or degradation) and items outside the team's responsibility are not assessed – «Not in the board». The rules «outage → Critical», «critical outage → Blocker», the Sofort bonus for outages and the follow-up question about a workaround are dropped.</li>
+            <li><strong>Sofort</strong> is redefined: acute need for action without a service outage (acute incident, time-critical risk, confirmed risk on an exposed system).</li>
+            <li><strong>Blocker</strong> = «must be started today, otherwise measurable damage»: only for imminent damage or an acute incident on an exposed system.</li>
+            <li><strong>Note «target date»:</strong> A deadline without material consequences stays Standard and gets a note explaining why it is not a Fester Termin.</li>
+            <li><strong>Term:</strong> «Bearbeitungsart» is now called «Kategorie» (category), label prefix <code>kat-</code>.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<!-- Lyne: <sbb-footer variant="clock-columns"> · identisch in index.html, impressum.html, datenschutz.html, lizenzen.html (Test prüft das) -->
+<footer class="sbb-footer">
+  <div class="sbb-footer__inner">
+    <div class="sbb-footer__grid">
+      <div>
+        <a class="sbb-footer__brand" href="./" aria-label="Priorisierungs-Assistent – home" data-i18n-attr="aria-label:chrome.home">
+          <img src="assets/icon.svg" alt="" width="34" height="34">
+          <span><span class="sbb-footer__name">Priorisierungs-Assistent</span><span class="sbb-footer__sub" data-i18n="chrome.prototype">Workshop prototype</span></span>
+        </a>
+        <p class="sbb-footer__about" data-i18n="chrome.about">Step by step to a traceable Jira priority and category. No Jira connection – saved items stay in your browser.</p>
+      </div>
+      <nav class="sbb-link-list" aria-labelledby="footer-site">
+        <h2 class="sbb-link-list__title" id="footer-site" data-i18n="chrome.site">Site</h2>
+        <a href="./#wizard" data-i18n="ui.start.overline">Assess an item</a>
+        <a href="./#comparison" data-i18n="ui.c.overline">Comparison list</a>
+        <a href="bewertungslogik.en.html" data-page="bewertungslogik" data-i18n="chrome.logic">Assessment logic</a>
+        <a href="modelle.en.html" data-page="modelle" data-i18n="chrome.models">Models</a>
+        <a href="./#handy" data-i18n="chrome.phone">On your phone</a>
+      </nav>
+      <nav class="sbb-link-list" aria-labelledby="footer-legal">
+        <h2 class="sbb-link-list__title" id="footer-legal" data-i18n="chrome.legal">Legal</h2>
+        <a href="impressum.html" data-i18n="chrome.imprint">Imprint</a>
+        <a href="datenschutz.html" data-i18n="chrome.privacy">Privacy</a>
+        <a href="lizenzen.html" data-i18n="chrome.licenses">Open-source licences</a>
+        <span class="sbb-footer__note" data-lang-only="other" data-i18n="chrome.legalGermanOnly">Legal information in German only.</span>
+      </nav>
+      <div class="sbb-link-list">
+        <h2 class="sbb-link-list__title" data-i18n="chrome.contact">Contact</h2>
+        <a href="mailto:swissinnovationstudios@gmail.com">swissinnovationstudios@gmail.com</a>
+        <p>Swiss Innovation Studios<br>3013 Bern, <span data-i18n="chrome.switzerland">Switzerland</span></p>
+      </div>
+    </div>
+    <div class="sbb-footer__bottom">
+      <span>© 2026 Swiss Innovation Studios</span>
+      <span>Made with Vanilla JS · Hosted on GitHub Pages</span>
+      <span class="sbb-footer__translated" data-lang-only="other" data-i18n="chrome.translated">Translated from German, without guarantee. The German version is authoritative.</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="js/logic-page.js"></script>
+</body>
+</html>

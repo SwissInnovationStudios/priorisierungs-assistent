@@ -28,25 +28,26 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
-<a class="app-skip" href="#inhalt">Zum Inhalt</a>
+<body data-page="modelle" data-lang="de">
+<a class="app-skip" href="#inhalt" data-i18n="chrome.skip">Zum Inhalt</a>
 
 <!-- Lyne: <sbb-header> -->
 <header class="sbb-header">
   <div class="sbb-header__inner">
-    <a class="sbb-header__brand" href="./" aria-label="Priorisierungs-Assistent – Startseite">
+    <a class="sbb-header__brand" href="./" aria-label="Priorisierungs-Assistent – Startseite" data-i18n-attr="aria-label:chrome.home">
       <img class="sbb-header__mark" src="assets/icon.svg" alt="" width="32" height="32">
       <span class="sbb-header__title">Priorisierungs-Assistent<span class="sbb-header__sub">Modelle</span></span>
     </a>
     <div class="sbb-header__actions">
       <!-- Header-Link Bewertungslogik -->
-      <a class="sbb-transparent-button app-header-link is-active" href="bewertungslogik.html" aria-label="Bewertungslogik">
+      <a class="sbb-transparent-button app-header-link is-active" href="bewertungslogik.html" data-page="bewertungslogik" aria-label="Bewertungslogik" data-i18n-attr="aria-label:chrome.logic">
         <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>
-        <span class="app-hide-s">Bewertungslogik</span>
+        <span class="app-hide-s" data-i18n="chrome.logic">Bewertungslogik</span>
       </a>
-      <a class="sbb-secondary-button" href="./" aria-label="Zum Assistenten">
+      <label class="app-lang"><span class="app-visually-hidden" data-i18n="ui.language">Sprache</span><select class="app-lang__select" data-lang-select><option value="de" selected>Deutsch</option></select></label>
+      <a class="sbb-secondary-button" href="./" aria-label="Zum Assistenten" data-i18n-attr="aria-label:chrome.toApp">
         <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        <span class="app-hide-s">Zum Assistenten</span>
+        <span class="app-hide-s" data-i18n="chrome.toApp">Zum Assistenten</span>
       </a>
     </div>
   </div>
@@ -60,8 +61,8 @@
       <p class="app-legal__updated">Sieben Modelle · vereinfacht und kombiniert</p>
     </div>
     <nav class="app-subnav" aria-label="Erklärungen">
-      <a class="app-subnav__link" href="bewertungslogik.html">Bewertungslogik</a>
-      <a class="app-subnav__link is-active" href="modelle.html" aria-current="page">Modelle</a>
+      <a class="app-subnav__link" href="bewertungslogik.html" data-page="bewertungslogik">Bewertungslogik</a>
+      <a class="app-subnav__link is-active" href="modelle.html" data-page="modelle" aria-current="page">Modelle</a>
     </nav>
     <p class="app-info__lead">Der Assistent erfindet nichts neu. Er kombiniert bekannte Modelle aus IT-Betrieb, Kanban und Produktmanagement – jedes für die Frage, die es am besten beantwortet. Keines wird eins zu eins übernommen: Wo ein Modell mit Geldbeträgen, Matrizen oder Wahrscheinlichkeiten rechnet, nutzt der Assistent wenige feste Stufen und Punkte. Das macht ihn weniger präzise, aber für jedes Teammitglied nachvollziehbar.</p>
 
@@ -238,35 +239,37 @@
   <div class="sbb-footer__inner">
     <div class="sbb-footer__grid">
       <div>
-        <a class="sbb-footer__brand" href="./" aria-label="Priorisierungs-Assistent – Startseite">
+        <a class="sbb-footer__brand" href="./" aria-label="Priorisierungs-Assistent – Startseite" data-i18n-attr="aria-label:chrome.home">
           <img src="assets/icon.svg" alt="" width="34" height="34">
-          <span><span class="sbb-footer__name">Priorisierungs-Assistent</span><span class="sbb-footer__sub">Workshop-Prototyp</span></span>
+          <span><span class="sbb-footer__name">Priorisierungs-Assistent</span><span class="sbb-footer__sub" data-i18n="chrome.prototype">Workshop-Prototyp</span></span>
         </a>
-        <p class="sbb-footer__about">Schritt für Schritt zu einer nachvollziehbaren Jira-Priorität und Kategorie. Keine Jira-Anbindung – gespeicherte Fälle bleiben in deinem Browser.</p>
+        <p class="sbb-footer__about" data-i18n="chrome.about">Schritt für Schritt zu einer nachvollziehbaren Jira-Priorität und Kategorie. Keine Jira-Anbindung – gespeicherte Fälle bleiben in deinem Browser.</p>
       </div>
       <nav class="sbb-link-list" aria-labelledby="footer-site">
-        <h2 class="sbb-link-list__title" id="footer-site">Seite</h2>
-        <a href="./#wizard">Vorgang bewerten</a>
-        <a href="./#comparison">Vergleichsliste</a>
-        <a href="bewertungslogik.html">Bewertungslogik</a>
-        <a href="modelle.html">Modelle</a>
-        <a href="./#handy">Aufs Handy</a>
+        <h2 class="sbb-link-list__title" id="footer-site" data-i18n="chrome.site">Seite</h2>
+        <a href="./#wizard" data-i18n="ui.start.overline">Vorgang bewerten</a>
+        <a href="./#comparison" data-i18n="ui.c.overline">Vergleichsliste</a>
+        <a href="bewertungslogik.html" data-page="bewertungslogik" data-i18n="chrome.logic">Bewertungslogik</a>
+        <a href="modelle.html" data-page="modelle" data-i18n="chrome.models">Modelle</a>
+        <a href="./#handy" data-i18n="chrome.phone">Aufs Handy</a>
       </nav>
       <nav class="sbb-link-list" aria-labelledby="footer-legal">
-        <h2 class="sbb-link-list__title" id="footer-legal">Rechtliches</h2>
-        <a href="impressum.html">Impressum</a>
-        <a href="datenschutz.html">Datenschutz</a>
-        <a href="lizenzen.html">Open-Source-Lizenzen</a>
+        <h2 class="sbb-link-list__title" id="footer-legal" data-i18n="chrome.legal">Rechtliches</h2>
+        <a href="impressum.html" data-i18n="chrome.imprint">Impressum</a>
+        <a href="datenschutz.html" data-i18n="chrome.privacy">Datenschutz</a>
+        <a href="lizenzen.html" data-i18n="chrome.licenses">Open-Source-Lizenzen</a>
+        <span class="sbb-footer__note" data-lang-only="other" data-i18n="chrome.legalGermanOnly" hidden>Rechtliche Angaben nur auf Deutsch.</span>
       </nav>
       <div class="sbb-link-list">
-        <h2 class="sbb-link-list__title">Kontakt</h2>
+        <h2 class="sbb-link-list__title" data-i18n="chrome.contact">Kontakt</h2>
         <a href="mailto:swissinnovationstudios@gmail.com">swissinnovationstudios@gmail.com</a>
-        <p>Swiss Innovation Studios<br>3013 Bern, Schweiz</p>
+        <p>Swiss Innovation Studios<br>3013 Bern, <span data-i18n="chrome.switzerland">Schweiz</span></p>
       </div>
     </div>
     <div class="sbb-footer__bottom">
       <span>© 2026 Swiss Innovation Studios</span>
       <span>Made with Vanilla JS · Hosted on GitHub Pages</span>
+      <span class="sbb-footer__translated" data-lang-only="other" data-i18n="chrome.translated" hidden>Aus dem Deutschen übersetzt, ohne Gewähr. Massgebend ist die deutsche Fassung.</span>
     </div>
   </div>
 </footer>

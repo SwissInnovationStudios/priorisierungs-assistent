@@ -1,15 +1,22 @@
 // Oberfläche des Priorisierungs-Assistenten. Enthält keine Bewertungsregeln – diese liegen vollständig in engine.js.
+// Alle sichtbaren Texte kommen über t() aus js/lang/<sprache>.js (Schlüssel ui.*; Engine-Texte q.*, r.* usw.).
 // Navigation (begin/back/advance) entspricht dem Inline-Prototyp v0.1; dazu Bearbeiten gespeicherter Fälle und Live-Meter.
-import { questions, activeQuestions, evaluate, liveAlerts, orderCases, Priority, RULESET_VERSION } from './engine.js';
+import { questions, activeQuestions, evaluate, liveAlerts, orderCases, Priority, RULESET_VERSION, PO_EFFORT_THRESHOLD_PT } from './engine.js';
 import { reasonPriority, bonusList, serviceInfo, serviceName, serviceJiraLabel, poInvolvement, raiseHints } from './explain.js';
 import { loadCases, saveCases, storageAvailable, newId } from './storage.js';
 import { el, prioIcon, chip } from './ui.js';
+import { t, initI18n, pageHref } from './i18n.js';
+
+// Sprache zuerst (lädt ggf. js/lang/<sprache>.js), dann erst zeichnen.
+await initI18n();
+// Fragen-/Ergebnistexte sind Schlüssel; {pt} = Aufwandsschwelle.
+const tq = key => t(key, { pt: PO_EFFORT_THRESHOLD_PT });
 
 const PUBLIC_URL = 'https://swissinnovationstudios.github.io/priorisierungs-assistent/';
 
 const wiz = document.getElementById('wizard');
 const compare = document.getElementById('comparison');
-document.querySelectorAll('[data-ruleset]').forEach(n => { n.textContent = RULESET_VERSION; });
+document.querySelectorAll('[data-ruleset]').forEach(n => { n.textContent = t('ruleset', { v: RULESET_VERSION }); });
 
 let cases = loadCases();
 let a = {}, name = '', view = 'start', current = null, saved = false;
@@ -58,7 +65,7 @@ function notification(type, items, title, extra = {}) {
     el('div', { class: 'sbb-notification__content' }, [title ? el('strong', { class: 'sbb-notification__title' }, title) : null, ...items.map(s => txt(s))])
   ]);
 }
-const optionLabel = (qid, value) => (questions.find(q => q.id === qid)?.options.find(o => o[0] === value) || [])[1] || value;
+const optionLabel = (qid, value) => { const k = (questions.find(q => q.id === qid)?.options.find(o => o[0] === value) || [])[1]; return k ? tq(k) : value; };
 
 // ---------- Navigation (wie Referenz) ----------
 function newCase() { a = {}; name = ''; view = 'start'; current = null; saved = false; savedCase = null; shownNotes = ''; editingId = null; positionBefore = null; meterFrom = undefined; render(true); window.scrollTo({ top: 0 }); }
@@ -146,9 +153,9 @@ function meter(level, from) {
   };
   const stops = [...Priority].reverse().map(p => el('li', { class: 'app-meter__stop app-prio--' + p.toLowerCase() }, [prioIcon(p), el('span', {}, p)]));
   const box = el('div', { class: 'app-meter', 'aria-hidden': 'true' }, [
-    el('span', { class: 'app-meter__label' }, 'Mindeststufe'),
+    el('span', { class: 'app-meter__label' }, t('ui.meter.min')),
     el('div', { class: 'app-meter__body' }, [el('div', { class: 'app-meter__track' }, [fill]), el('ol', { class: 'app-meter__stops' }, stops)]),
-    el('span', { class: 'app-meter__now' }, level >= 0 ? Priority[level] : 'offen')
+    el('span', { class: 'app-meter__now' }, level >= 0 ? Priority[level] : t('ui.meter.open'))
   ]);
   apply(start, box);
   if (start !== level) requestAnimationFrame(() => requestAnimationFrame(() => apply(level, box)));
@@ -157,25 +164,25 @@ function meter(level, from) {
 
 // ---------- Ansichten ----------
 function startView() {
-  const input = el('input', { id: 'case-title', class: 'sbb-input', type: 'text', maxlength: '120', autocomplete: 'off', placeholder: 'z. B. Zertifikat erneuern oder Backup prüfen' });
+  const input = el('input', { id: 'case-title', class: 'sbb-input', type: 'text', maxlength: '120', autocomplete: 'off', placeholder: t('ui.start.placeholder') });
   input.value = name;
   input.addEventListener('input', () => { name = input.value; saveDraft(); });
-  const field = el('div', { class: 'sbb-form-field' }, [el('label', { for: 'case-title', class: 'sbb-form-field__label' }, 'Ticket oder Aufgabenbezeichnung (optional)'), input]);
-  const form = el('form', { novalidate: true }, [field, el('button', { type: 'submit', class: 'sbb-button app-block', 'data-key': 'next' }, 'Bewertung starten'), keyHint([['→', 'oder Enter: Bewertung starten']])]);
+  const field = el('div', { class: 'sbb-form-field' }, [el('label', { for: 'case-title', class: 'sbb-form-field__label' }, t('ui.start.titleLabel')), input]);
+  const form = el('form', { novalidate: true }, [field, el('button', { type: 'submit', class: 'sbb-button app-block', 'data-key': 'next' }, t('ui.start.begin')), keyHint([['→', t('ui.start.beginKey')]])]);
   form.addEventListener('submit', e => { e.preventDefault(); begin(); });
 
   const step = (n, title, text) => el('li', { class: 'app-steps__item' }, [el('span', { class: 'app-steps__num', 'aria-hidden': 'true' }, String(n)), el('div', {}, [el('strong', {}, title), txt(text, 'sbb-text-xs app-muted')])]);
   wiz.append(
-    txt('Vorgang bewerten', 'app-overline'),
-    heading('Welche Priorität hat dieser Vorgang – und warum?'),
-    txt('Beantworte rund zehn Fragen. Der Fragenpfad passt sich deinen Antworten an. Am Ende erhältst du eine begründete Jira-Priorität und eine Empfehlung, wie und in welcher Reihenfolge der Vorgang bearbeitet werden sollte.', 'app-lead'),
+    txt(t('ui.start.overline'), 'app-overline'),
+    heading(t('ui.start.title')),
+    txt(t('ui.start.lead'), 'app-lead'),
     form,
-    el('ol', { class: 'app-steps', 'aria-label': 'Ablauf' }, [
-      step(1, 'Fragen beantworten', 'Zuerst: Störung? Zuständig? Dann Auswirkungen, Sicherheit, Frist, Abhängigkeiten, Nutzen, Aufwand.'),
-      step(2, 'Jira-Priorität', 'Blocker bis Trivial – mit dem Kriterium, das die Stufe bestimmt.'),
-      step(3, 'Bearbeitung', 'Kategorie, PO-Einbezug und Position im Vergleich mit anderen Fällen.')
+    el('ol', { class: 'app-steps', 'aria-label': t('ui.start.steps') }, [
+      step(1, t('ui.start.step1'), t('ui.start.step1Text')),
+      step(2, t('ui.start.step2'), t('ui.start.step2Text')),
+      step(3, t('ui.start.step3'), t('ui.start.step3Text'))
     ]),
-    el('p', { class: 'sbb-text-xs app-muted app-mt-4 app-mb-0' }, ['Bei einem akuten Betriebs- oder Sicherheitsfall gilt der zuständige Prozess. Der Assistent ersetzt ihn nicht. ', el('a', { href: 'bewertungslogik.html' }, 'So wird bewertet')])
+    el('p', { class: 'sbb-text-xs app-muted app-mt-4 app-mb-0' }, [t('ui.start.disclaimer') + ' ', el('a', { href: pageHref('bewertungslogik') }, t('ui.start.howLink'))])
   );
 }
 
@@ -188,16 +195,17 @@ function questionView() {
   const pre = prefixResult(path, i);
   const level = levelIndex(pre.priority);
   const rose = meterFrom !== undefined && level > meterFrom;
-  const cause = rose ? pre.reasons.find(r => reasonPriority(r) === Priority[level]) : null;
+  const causeKey = rose ? pre.reasons.find(r => reasonPriority(r) === Priority[level]) : null;
+  const cause = causeKey ? t(causeKey) : null;
   setGlow(level);
 
-  wiz.append(el('h1', { class: 'sbb-screen-reader-only' }, 'Vorgang bewerten: ' + (name.trim() || 'ohne Bezeichnung')));
+  wiz.append(el('h1', { class: 'sbb-screen-reader-only' }, t('ui.q.srTitle', { name: name.trim() || t('ui.q.noName') })));
   wiz.append(el('div', { class: 'app-progress' }, [
     el('div', { class: 'app-progress__meta' }, [
-      txt(`Frage ${i + 1} von ${total}`, 'app-overline app-mb-0'),
-      txt((editingId ? 'Bearbeiten · ' : '') + (name.trim() || 'Ohne Bezeichnung'), 'sbb-text-xs app-muted app-mb-0 app-truncate')
+      txt(t('ui.q.progress', { i: i + 1, total }), 'app-overline app-mb-0'),
+      txt((editingId ? t('ui.edit') + ' · ' : '') + (name.trim() || t('ui.q.noNameCap')), 'sbb-text-xs app-muted app-mb-0 app-truncate')
     ]),
-    el('div', { class: 'app-progress__bar', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': String(total), 'aria-valuenow': String(i + 1), 'aria-label': `Frage ${i + 1} von ${total}` },
+    el('div', { class: 'app-progress__bar', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': String(total), 'aria-valuenow': String(i + 1), 'aria-label': t('ui.q.progress', { i: i + 1, total }) },
       [el('div', { class: 'app-progress__fill', style: `width:${((i + 1) / total) * 100}%` })])
   ]));
 
@@ -205,14 +213,14 @@ function questionView() {
   const notes = liveAlerts(a);
   if (notes.length) {
     const key = notes.join('|');
-    wiz.append(notification('error', notes, 'Eskalation prüfen', { 'data-test': 'live-alerts', role: key !== shownNotes ? 'alert' : undefined }));
+    wiz.append(notification('error', notes.map(k => t(k)), t('ui.q.liveTitle'), { 'data-test': 'live-alerts', role: key !== shownNotes ? 'alert' : undefined }));
     shownNotes = key;
   } else shownNotes = '';
 
-  const legend = el('legend', { class: 'sbb-title sbb-title--2', tabindex: '-1', 'data-focus': '', 'data-test': 'question-title' }, q.title);
+  const legend = el('legend', { class: 'sbb-title sbb-title--2', tabindex: '-1', 'data-focus': '', 'data-test': 'question-title' }, t(q.title));
   const group = el('div', { class: 'sbb-radio-button-group' });
   let selected = a[q.id] || '';
-  const next = el('button', { type: 'submit', class: 'sbb-button', 'data-key': 'next' }, i === total - 1 ? 'Empfehlung anzeigen' : 'Weiter');
+  const next = el('button', { type: 'submit', class: 'sbb-button', 'data-key': 'next' }, i === total - 1 ? t('ui.q.showResult') : t('ui.next'));
   next.disabled = !selected;
 
   q.options.forEach(([id, label]) => {
@@ -220,64 +228,64 @@ function questionView() {
     radio.checked = selected === id;
     radio.addEventListener('change', () => { selected = id; next.disabled = false; });
     group.append(el('label', { class: 'sbb-radio-button-panel' + (id === 'unknown' ? ' app-unknown' : '') }, [
-      radio, el('span', { class: 'sbb-radio-button-panel__indicator', 'aria-hidden': 'true' }), el('span', { class: 'sbb-radio-button-panel__label' }, label)
+      radio, el('span', { class: 'sbb-radio-button-panel__indicator', 'aria-hidden': 'true' }), el('span', { class: 'sbb-radio-button-panel__label' }, tq(label))
     ]));
   });
 
   const form = el('form', { novalidate: true }, [
-    el('fieldset', { class: 'app-fieldset' }, [legend, q.hint ? txt(q.hint, 'sbb-text-s app-muted app-mt-1') : null, group]),
-    el('div', { class: 'sbb-action-group sbb-action-group--split' }, [button('Zurück', back, 'sbb-secondary-button'), next]),
-    keyHint([['↑ ↓', 'Antwort wählen'], ['→', i === total - 1 ? 'Empfehlung' : 'Weiter'], ['←', 'Zurück']])
+    el('fieldset', { class: 'app-fieldset' }, [legend, q.hint ? txt(t(q.hint), 'sbb-text-s app-muted app-mt-1') : null, group]),
+    el('div', { class: 'sbb-action-group sbb-action-group--split' }, [button(t('ui.back'), back, 'sbb-secondary-button'), next]),
+    keyHint([['↑ ↓', t('ui.q.keyChoose')], ['→', i === total - 1 ? t('ui.q.keyResult') : t('ui.next')], ['←', t('ui.back')]])
   ]);
   form.addEventListener('submit', e => { e.preventDefault(); if (selected) advance(selected); });
 
   // Ursache des Anstiegs (sichtbar und für Screenreader), danach Meter neben der Frage.
   wiz.append(el('p', { class: 'app-cause' + (cause ? ' is-new' : ''), role: 'status', 'data-test': 'meter' },
-    cause ? [prioIcon(Priority[level]), el('strong', {}, `Neu ${Priority[level]}: `), cause]
-      : level >= 0 ? [el('span', { class: 'app-muted' }, `Mindeststufe bis jetzt: ${Priority[level]}. Weitere Antworten können sie noch anheben.`)]
-      : [el('span', { class: 'app-muted' }, 'Noch keine Einstufung – die Mindeststufe erscheint nach den ersten Antworten.')]));
+    cause ? [prioIcon(Priority[level]), el('strong', {}, t('ui.q.newLevel', { p: Priority[level] }) + ' '), cause]
+      : level >= 0 ? [el('span', { class: 'app-muted' }, t('ui.q.minSoFar', { p: Priority[level] }))]
+      : [el('span', { class: 'app-muted' }, t('ui.q.noLevelYet'))]));
   wiz.append(el('div', { class: 'app-qlayout' }, [form, meter(level, meterFrom)]));
   meterFrom = undefined;
 }
 
 function priorityScale(result) {
-  const provisional = result.confidence === 'Niedrig';
+  const provisional = result.confidence === 'low';
   const items = [...Priority].reverse().map(p => {
     const active = p === result.priority;
     return el('li', { class: 'app-scale__step app-prio--' + p.toLowerCase() + (active ? ' is-active' : '') + (active && provisional ? ' is-provisional' : ''), 'aria-current': active ? 'true' : undefined }, [prioIcon(p), el('span', { class: 'app-scale__label' }, p)]);
   });
-  return el('ol', { class: 'app-scale', 'aria-label': 'Prioritätsstufen von Blocker bis Trivial' }, items);
+  return el('ol', { class: 'app-scale', 'aria-label': t('ui.scale') }, items);
 }
 
 function resultView() {
   const result = evaluate(a);
-  const provisional = result.confidence === 'Niedrig';
+  const provisional = result.confidence === 'low';
   const position = comparisonPosition(result);
 
   setGlow(levelIndex(result.priority));
-  wiz.append(txt(editingId ? 'Bearbeiten' : 'Auswertung', 'app-overline'), heading(name.trim() || 'Deine Empfehlung'));
+  wiz.append(txt(editingId ? t('ui.edit') : t('ui.r.overline'), 'app-overline'), heading(name.trim() || t('ui.r.defaultTitle')));
   if (editingId) {
     const input = el('input', { id: 'edit-title', class: 'sbb-input', type: 'text', maxlength: '120', autocomplete: 'off' });
     input.value = name;
     input.addEventListener('input', () => { name = input.value; });
-    wiz.append(el('div', { class: 'sbb-form-field app-mt-4' }, [el('label', { for: 'edit-title', class: 'sbb-form-field__label' }, 'Bezeichnung'), input]),
-      txt('Antworten unter «Deine Antworten» ändern, dann «Änderungen speichern». Der Fall behält seinen Platz in der Liste und wird neu eingeordnet.', 'sbb-text-xs app-muted'));
+    wiz.append(el('div', { class: 'sbb-form-field app-mt-4' }, [el('label', { for: 'edit-title', class: 'sbb-form-field__label' }, t('ui.r.nameLabel')), input]),
+      txt(t('ui.r.editHint'), 'sbb-text-xs app-muted'));
   }
 
-  if (result.alerts.length) wiz.append(notification('error', result.alerts, 'Eskalationshinweise', { role: 'alert', 'data-test': 'alerts' }));
-  if (result.notes.length) wiz.append(notification('info', result.notes, 'Hinweis', { 'data-test': 'notes' }));
+  if (result.alerts.length) wiz.append(notification('error', result.alerts.map(k => t(k)), t('ui.r.alerts'), { role: 'alert', 'data-test': 'alerts' }));
+  if (result.notes.length) wiz.append(notification('info', result.notes.map(k => t(k)), t('ui.r.note'), { 'data-test': 'notes' }));
 
   // ---- v0.3: Ausstieg (Störung, nicht zuständig) – kein Jira-Fall, keine Priorität, kein Label ----
   if (result.exit) {
     const isStoerung = result.exit === 'stoerung';
     wiz.append(el('section', { class: 'app-result app-result--exit', 'aria-labelledby': 'r1' }, [
-      el('div', { class: 'app-result__head' }, [el('span', { class: 'app-result__num', 'aria-hidden': 'true' }, '!'), el('h2', { id: 'r1', class: 'sbb-title sbb-title--3' }, 'Nicht im Board')]),
+      el('div', { class: 'app-result__head' }, [el('span', { class: 'app-result__num', 'aria-hidden': 'true' }, '!'), el('h2', { id: 'r1', class: 'sbb-title sbb-title--3' }, t('ui.notInBoard'))]),
       el('div', { class: 'app-tiles' }, [
-        el('div', { class: 'app-tile' }, [el('span', { class: 'app-label', 'data-test': 'priority-label' }, 'Jira-Priorität'), el('strong', { class: 'app-tile__value', 'data-test': 'priority' }, 'Keine'), txt(isStoerung ? 'Störungen werden nicht im Board bewertet.' : 'Der Vorgang wird nicht im Board eingeplant.', 'sbb-text-xs app-muted app-mb-0')]),
-        el('div', { class: 'app-tile' }, [el('span', { class: 'app-label' }, 'Kategorie'), el('strong', { class: 'app-tile__value', 'data-test': 'service' }, serviceName(result.service)), txt(result.treatment, 'sbb-text-xs app-muted app-mb-0', { 'data-test': 'treatment' })])
+        el('div', { class: 'app-tile' }, [el('span', { class: 'app-label', 'data-test': 'priority-label' }, t('ui.r.jiraPrio')), el('strong', { class: 'app-tile__value', 'data-test': 'priority' }, t('ui.r.none')), txt(isStoerung ? t('ui.r.exitStoerung') : t('ui.r.exitFremd'), 'sbb-text-xs app-muted app-mb-0')]),
+        el('div', { class: 'app-tile' }, [el('span', { class: 'app-label' }, t('ui.category')), el('strong', { class: 'app-tile__value', 'data-test': 'service' }, serviceName(result.service, t)), txt(t(result.treatment), 'sbb-text-xs app-muted app-mb-0', { 'data-test': 'treatment' })])
       ]),
       poRow(result.service),
-      el('p', { class: 'sbb-text-s app-muted app-mt-4 app-mb-0', 'data-test': 'reason' }, result.reasons[0]),
+      el('p', { class: 'sbb-text-s app-muted app-mt-4 app-mb-0', 'data-test': 'reason' }, t(result.reasons[0])),
       el('span', { class: 'app-visually-hidden', 'data-test': 'confidence' }, '–')
     ]));
     appendAnswersAndActions(result, position);
@@ -290,58 +298,58 @@ function resultView() {
     const decisive = p === result.priority;
     return el('li', { class: 'app-reason' + (decisive ? ' is-decisive' : '') }, [
       chip(p, { class: 'sbb-chip-label app-prio app-prio--' + (p ? p.toLowerCase() : 'none') + ' app-reason__chip' }),
-      el('span', { class: 'app-reason__text', 'data-test': 'reason' }, r),
-      decisive ? el('span', { class: 'app-reason__tag' }, 'massgebend') : null
+      el('span', { class: 'app-reason__text', 'data-test': 'reason' }, t(r)),
+      decisive ? el('span', { class: 'app-reason__tag' }, t('ui.r.decisive')) : null
     ]);
   });
 
   wiz.append(el('section', { class: 'app-result', 'aria-labelledby': 'r1' }, [
-    el('div', { class: 'app-result__head' }, [el('span', { class: 'app-result__num', 'aria-hidden': 'true' }, '1'), el('h2', { id: 'r1', class: 'sbb-title sbb-title--3' }, 'Jira-Priorität')]),
+    el('div', { class: 'app-result__head' }, [el('span', { class: 'app-result__num', 'aria-hidden': 'true' }, '1'), el('h2', { id: 'r1', class: 'sbb-title sbb-title--3' }, t('ui.r.jiraPrio'))]),
     el('div', { class: 'app-priority' }, [
       el('div', {}, [
-        el('span', { class: 'app-label', 'data-test': 'priority-label' }, provisional ? 'Jira-Priorität · vorläufig' : 'Empfohlene Jira-Priorität'),
-        el('div', { class: 'app-priority__value' + (result.priority ? ' app-prio--' + result.priority.toLowerCase() : ''), 'data-test': 'priority' }, [prioIcon(result.priority), result.priority || 'Nicht belastbar einstufbar'])
+        el('span', { class: 'app-label', 'data-test': 'priority-label' }, provisional ? t('ui.r.jiraPrioProvisional') : t('ui.r.jiraPrioRecommended')),
+        el('div', { class: 'app-priority__value' + (result.priority ? ' app-prio--' + result.priority.toLowerCase() : ''), 'data-test': 'priority' }, [prioIcon(result.priority), result.priority || t('ui.r.notRatable')])
       ]),
       el('div', { class: 'app-priority__conf' }, [
-        el('span', { class: 'app-label' }, 'Belastbarkeit'),
-        el('span', { class: 'sbb-status sbb-status--' + ({ Hoch: 'success', Mittel: 'warning', Niedrig: 'error' }[result.confidence]), 'data-test': 'confidence' }, result.confidence)
+        el('span', { class: 'app-label' }, t('ui.r.confidence')),
+        el('span', { class: 'sbb-status sbb-status--' + ({ high: 'success', medium: 'warning', low: 'error' }[result.confidence]), 'data-test': 'confidence' }, t('confidence.' + result.confidence))
       ])
     ]),
     priorityScale(result),
-    provisional ? txt('Vorläufig: Es fehlen entscheidende Angaben. Klären und bei erheblichen möglichen Folgen nicht auf die Klärung warten.', 'sbb-text-s app-muted') : null,
-    el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, 'Warum diese Stufe?'),
+    provisional ? txt(t('ui.r.provisional'), 'sbb-text-s app-muted') : null,
+    el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, t('ui.r.why')),
     reasons.length
       ? el('ul', { class: 'app-reasons' }, reasons)
-      : txt('Es liegen noch nicht genug Angaben für eine fachliche Einstufung vor.', 'app-muted'),
-    reasons.length ? txt('Die höchste zutreffende Regel bestimmt die Stufe. Weitere Kriterien heben sie nicht zusätzlich an. Der Aufwand zählt hier nicht.', 'sbb-text-xs app-muted') : null,
-    result.open.length ? notification('warn', ['Offene Angaben: ' + result.open.join(', ') + '.'], 'Noch zu klären', { 'data-test': 'open' }) : null,
+      : txt(t('ui.r.notEnough'), 'app-muted'),
+    reasons.length ? txt(t('ui.r.highestRule'), 'sbb-text-xs app-muted') : null,
+    result.open.length ? notification('warn', [t('ui.r.open', { list: result.open.map(k => t('label.' + k)).join(', ') })], t('ui.pending'), { 'data-test': 'open' }) : null,
     raiseBlock(a)
   ]));
 
   // ---- Ergebnis 2: Bearbeitungsempfehlung ----
   const bonuses = bonusList(result.bonuses);
-  const compareValue = position ? `Platz ${position.pos} von ${position.of}` : 'Klärung / nicht eingeordnet';
+  const compareValue = position ? t('ui.r.place', position) : t('ui.r.notPlaced');
   const compareHint = position
     ? (position.projected
-        ? (position.of === 1 ? 'noch keine anderen startklaren Fälle gespeichert' : 'voraussichtlich, unter den gespeicherten startklaren Fällen')
-        : 'unter den gespeicherten startklaren Fällen')
-    : (result.gates.join(' · '));
+        ? (position.of === 1 ? t('ui.r.noOthers') : t('ui.r.projected'))
+        : t('ui.r.amongSaved'))
+    : (result.gates.map(k => t(k)).join(' · '));
 
   wiz.append(el('section', { class: 'app-result', 'aria-labelledby': 'r2' }, [
-    el('div', { class: 'app-result__head' }, [el('span', { class: 'app-result__num', 'aria-hidden': 'true' }, '2'), el('h2', { id: 'r2', class: 'sbb-title sbb-title--3' }, 'Bearbeitungsempfehlung')]),
-    txt(result.treatment, 'app-treatment', { 'data-test': 'treatment' }),
+    el('div', { class: 'app-result__head' }, [el('span', { class: 'app-result__num', 'aria-hidden': 'true' }, '2'), el('h2', { id: 'r2', class: 'sbb-title sbb-title--3' }, t('ui.r.treatment'))]),
+    txt(t(result.treatment), 'app-treatment', { 'data-test': 'treatment' }),
     el('div', { class: 'app-tiles' }, [
-      el('div', { class: 'app-tile' }, [el('span', { class: 'app-label' }, 'Kategorie'), el('strong', { class: 'app-tile__value', 'data-test': 'service' }, serviceName(result.service)), txt(serviceInfo[result.service] || '', 'sbb-text-xs app-muted app-mb-0'), el('a', { class: 'sbb-text-xs', href: 'modelle.html#classes-of-service' }, 'Was bedeutet «' + serviceName(result.service) + '»?')]),
-      el('div', { class: 'app-tile' + (position ? '' : ' app-tile--pending') }, [el('span', { class: 'app-label' }, 'Vergleichsreihenfolge'), el('strong', { class: 'app-tile__value', 'data-test': 'position' }, compareValue), txt(compareHint, 'sbb-text-xs app-muted app-mb-0', { 'data-test': position ? undefined : 'gates' })])
+      el('div', { class: 'app-tile' }, [el('span', { class: 'app-label' }, t('ui.category')), el('strong', { class: 'app-tile__value', 'data-test': 'service' }, serviceName(result.service, t)), txt(serviceInfo[result.service] ? t(serviceInfo[result.service]) : '', 'sbb-text-xs app-muted app-mb-0'), el('a', { class: 'sbb-text-xs', href: pageHref('modelle') + '#classes-of-service' }, t('ui.r.whatMeans', { s: serviceName(result.service, t) }))]),
+      el('div', { class: 'app-tile' + (position ? '' : ' app-tile--pending') }, [el('span', { class: 'app-label' }, t('ui.r.compareOrder')), el('strong', { class: 'app-tile__value', 'data-test': 'position' }, compareValue), txt(compareHint, 'sbb-text-xs app-muted app-mb-0', { 'data-test': position ? undefined : 'gates' })])
     ]),
     poRow(result.service),
     position
       ? el('div', { class: 'app-bonuses' }, [
-          el('span', { class: 'app-label' }, 'Vorziehen innerhalb der Stufe'),
+          el('span', { class: 'app-label' }, t('ui.r.bonuses')),
           bonuses.length
-            ? el('ul', { class: 'app-bonus-list' }, bonuses.map(b => el('li', { class: 'app-bonus' }, [el('strong', {}, '+' + b.points), ' ' + b.label])))
-            : txt('Keine Zuschläge – Reihenfolge nach Stufe, bei Gleichstand nach Speicherzeitpunkt.', 'sbb-text-xs app-muted app-mb-0'),
-          bonuses.length ? txt('Zuschläge ordnen nur innerhalb derselben Stufe – sie heben nie über die nächste Stufe.', 'sbb-text-xs app-muted app-mb-0 app-mt-1') : null
+            ? el('ul', { class: 'app-bonus-list' }, bonuses.map(b => el('li', { class: 'app-bonus' }, [el('strong', {}, '+' + b.points), ' ' + t(b.label)])))
+            : txt(t('ui.r.noBonus'), 'sbb-text-xs app-muted app-mb-0'),
+          bonuses.length ? txt(t('ui.r.bonusNote'), 'sbb-text-xs app-muted app-mb-0 app-mt-1') : null
         ])
       : null
   ]));
@@ -353,29 +361,29 @@ function resultView() {
 function appendAnswersAndActions(result, position) {
   // Verweis auf die ausführliche Erklärung (eigene Seite; der Entwurf bleibt über sessionStorage erhalten).
   wiz.append(el('div', { class: 'app-explain-link' }, [
-    txt('Wie kommt diese Empfehlung zustande? Alle Regeln, Punkte und Modelle – mit Beispielen.'),
-    el('a', { class: 'sbb-secondary-button', href: 'bewertungslogik.html', 'data-test': 'logic-link' }, [icon('book'), 'Bewertungslogik ansehen'])
+    txt(t('ui.r.explainLead')),
+    el('a', { class: 'sbb-secondary-button', href: pageHref('bewertungslogik'), 'data-test': 'logic-link' }, [icon('book'), t('ui.r.explainLink')])
   ]));
 
   // Nachvollziehbarkeit: alle Antworten (reine Anzeige).
   const answers = activeQuestions(a).map(q => el('li', {}, [
-    el('div', { class: 'app-answers__body' }, [el('span', { class: 'app-answers__q' }, q.title), el('span', { class: 'app-answers__a' }, optionLabel(q.id, a[q.id]))]),
-    saved ? null : el('button', { type: 'button', class: 'sbb-transparent-button app-answers__edit', click: () => jumpTo(q.id), 'aria-label': `Antwort ändern: ${q.title}` }, 'Ändern')
+    el('div', { class: 'app-answers__body' }, [el('span', { class: 'app-answers__q' }, t(q.title)), el('span', { class: 'app-answers__a' }, optionLabel(q.id, a[q.id]))]),
+    saved ? null : el('button', { type: 'button', class: 'sbb-transparent-button app-answers__edit', click: () => jumpTo(q.id), 'aria-label': t('ui.r.changeAnswer', { q: t(q.title) }) }, t('ui.r.change'))
   ]));
   wiz.append(el('details', { class: 'sbb-expansion-panel app-mt-4', open: editingId ? true : undefined }, [
-    el('summary', { class: 'sbb-expansion-panel__header' }, 'Deine Antworten'),
+    el('summary', { class: 'sbb-expansion-panel__header' }, t('ui.r.yourAnswers')),
     el('div', { class: 'sbb-expansion-panel__content' }, [
-      saved ? null : txt('Eine Antwort ändern und mit «Weiter» zur neuen Auswertung – praktisch, um Was-wäre-wenn-Fragen zu zeigen.', 'sbb-text-xs app-muted'),
+      saved ? null : txt(t('ui.r.answersHint'), 'sbb-text-xs app-muted'),
       el('ul', { class: 'app-answers' }, answers)
     ])
   ]));
 
   if (saved) {
-    const where = position ? `Platz ${position.pos} von ${position.of} unter den startklaren Fällen` : 'Unter «Noch zu klären» eingetragen';
-    const moved = positionBefore && position && positionBefore !== position.pos ? ` (vorher Platz ${positionBefore})` : '';
-    wiz.append(notification('success', [where + moved + '.'], savedCase && savedCase.updatedAt ? 'Änderungen gespeichert' : 'In der Vergleichsliste gespeichert', { role: 'status' }));
+    const where = position ? t('ui.r.savedPlace', position) : t('ui.r.savedPending');
+    const moved = positionBefore && position && positionBefore !== position.pos ? ' ' + t('ui.r.movedFrom', { pos: positionBefore }) : '';
+    wiz.append(notification('success', [where + moved + '.'], savedCase && savedCase.updatedAt ? t('ui.r.changesSaved') : t('ui.r.savedToList'), { role: 'status' }));
   }
-  const save = button(saved ? 'Gespeichert' : editingId ? 'Änderungen speichern' : 'Zur Vergleichsliste hinzufügen', () => {
+  const save = button(saved ? t('ui.r.saved') : editingId ? t('ui.r.saveChanges') : t('ui.r.addToList'), () => {
     if (saved) return;
     if (editingId) {
       const idx = cases.findIndex(c => c.id === editingId);
@@ -383,7 +391,7 @@ function appendAnswersAndActions(result, position) {
       cases[idx] = savedCase;
       editingId = null;
     } else {
-      savedCase = { id: newId(), name: name.trim() || 'Fall ' + (cases.length + 1), result, answers: { ...a }, savedAt: new Date().toISOString() };
+      savedCase = { id: newId(), name: name.trim() || t('ui.r.caseN', { n: cases.length + 1 }), result, answers: { ...a }, savedAt: new Date().toISOString() };
       cases.push(savedCase);
       positionBefore = null;
     }
@@ -394,9 +402,9 @@ function appendAnswersAndActions(result, position) {
   save.disabled = saved;
   if (!saved) save.dataset.key = 'next';
   wiz.append(el('div', { class: 'sbb-action-group sbb-action-group--split' }, saved
-    ? [button('Neuer Fall', newCase, 'sbb-secondary-button', { 'data-key': 'next' }), button('Zur Vergleichsliste', () => compare.scrollIntoView({ behavior: 'smooth', block: 'start' }), 'sbb-transparent-button app-only-stacked')]
-    : [button(editingId ? 'Abbrechen' : 'Zurück', editingId ? newCase : back, 'sbb-secondary-button'), save]));
-  wiz.append(keyHint(saved ? [['→', 'Neuer Fall']] : [['←', 'letzte Frage'], ['→', editingId ? 'Änderungen speichern' : 'Zur Vergleichsliste hinzufügen']]));
+    ? [button(t('ui.newCase'), newCase, 'sbb-secondary-button', { 'data-key': 'next' }), button(t('ui.r.toList'), () => compare.scrollIntoView({ behavior: 'smooth', block: 'start' }), 'sbb-transparent-button app-only-stacked')]
+    : [button(editingId ? t('ui.cancel') : t('ui.back'), editingId ? newCase : back, 'sbb-secondary-button'), save]));
+  wiz.append(keyHint(saved ? [['→', t('ui.newCase')]] : [['←', t('ui.r.keyLastQuestion')], ['→', editingId ? t('ui.r.saveChanges') : t('ui.r.addToList')]]));
 }
 
 // «Was würde die Stufe heben?» – rechnerische Varianten aus der Engine, keine Aufforderung, Antworten anzupassen.
@@ -404,25 +412,25 @@ function raiseBlock(answers) {
   const { target, hints } = raiseHints(answers);
   if (!target || !hints.length) return null;
   return el('div', { class: 'app-raise', 'data-test': 'raise' }, [
-    el('h3', { class: 'sbb-title sbb-title--4' }, ['Was würde die Stufe auf ', chip(target), ' heben?']),
-    el('ul', { class: 'app-raise__list' }, hints.map(h => el('li', {}, h.changes.flatMap((c, k) => [k ? ' und ' : null, el('strong', {}, c.label + ': '), c.value]).filter(Boolean)))),
-    txt('Rechnerische Was-wäre-wenn-Varianten: Sie zeigen, wo die Grenze liegt. Antworten bitte nur ändern, wenn sie tatsächlich anders sind.', 'sbb-text-xs app-muted app-mb-0')
+    el('h3', { class: 'sbb-title sbb-title--4' }, [t('ui.raise.title1'), chip(target), t('ui.raise.title2')]),
+    el('ul', { class: 'app-raise__list' }, hints.map(h => el('li', {}, h.changes.flatMap((c, k) => [k ? ' ' + t('ui.raise.and') + ' ' : null, el('strong', {}, t(c.label) + ': '), tq(c.value)]).filter(Boolean)))),
+    txt(t('ui.raise.note'), 'sbb-text-xs app-muted app-mb-0')
   ]);
 }
 
 function comparisonView() {
   // Kopf und Fuss bleiben stehen, nur die Liste scrollt (Desktop; siehe .app-compare in app.css).
   const head = el('div', { class: 'app-compare__head' });
-  const body = el('div', { class: 'app-compare__body', tabindex: '0', role: 'region', 'aria-label': 'Gespeicherte Fälle' });
+  const body = el('div', { class: 'app-compare__body', tabindex: '0', role: 'region', 'aria-label': t('ui.c.region') });
   const foot = el('div', { class: 'app-compare__foot' });
   const keepScroll = compare.querySelector('.app-compare__body')?.scrollTop || 0;
   compare.replaceChildren(el('div', { class: 'app-compare' }, [head, body, foot]));
   head.append(
-    txt('Vergleichsliste', 'app-overline'),
-    el('h2', { class: 'sbb-title sbb-title--2', id: 'compare-title' }, cases.length + ' ' + (cases.length === 1 ? 'Fall' : 'Fälle')),
-    txt('Reihenfolge nur unter den hier gespeicherten, startklaren Fällen. Kein Jira-Rank.', 'sbb-text-xs app-muted app-mb-0')
+    txt(t('ui.c.overline'), 'app-overline'),
+    el('h2', { class: 'sbb-title sbb-title--2', id: 'compare-title' }, t(cases.length === 1 ? 'ui.c.countOne' : 'ui.c.count', { n: cases.length })),
+    txt(t('ui.c.lead'), 'sbb-text-xs app-muted app-mb-0')
   );
-  if (!cases.length) body.append(el('div', { class: 'app-empty' }, 'Bewerte einen Fall und füge ihn der Liste hinzu. Ab zwei Fällen siehst du, welcher zuerst bearbeitet werden sollte.'));
+  if (!cases.length) body.append(el('div', { class: 'app-empty' }, t('ui.c.empty')));
 
   const { ordered, pending, excluded } = orderCases(cases);
   const remove = index => () => {
@@ -439,31 +447,31 @@ function comparisonView() {
       el('div', { class: 'app-row__body' }, [
         // Ganze Zeile anklickbar (Button mit über die Zeile gestreckter Klickfläche, siehe .app-row__open).
         c.answers
-          ? el('button', { type: 'button', class: 'app-row__name app-row__open', 'data-test': isPending ? 'pending' : 'ordered', 'aria-label': `Fall «${c.name}» öffnen`, 'aria-current': isEditing ? 'true' : undefined, click: () => startEdit(c.id) }, c.name)
+          ? el('button', { type: 'button', class: 'app-row__name app-row__open', 'data-test': isPending ? 'pending' : 'ordered', 'aria-label': t('ui.c.open', { name: c.name }), 'aria-current': isEditing ? 'true' : undefined, click: () => startEdit(c.id) }, c.name)
           : el('div', { class: 'app-row__name', 'data-test': isPending ? 'pending' : 'ordered' }, c.name),
         el('div', { class: 'app-row__meta' }, [chip(c.result.priority), el('span', {}, meta)]),
-        bonuses.length ? el('div', { class: 'app-row__bonus' }, bonuses.map(b => `+${b.points} ${b.label}`).join(' · ')) : null
+        bonuses.length ? el('div', { class: 'app-row__bonus' }, bonuses.map(b => `+${b.points} ${t(b.label)}`).join(' · ')) : null
       ]),
       el('div', { class: 'app-row__actions' }, [
-        el('button', { type: 'button', class: 'sbb-mini-button', 'aria-label': `Fall «${c.name}» entfernen`, title: 'Entfernen', click: remove(c.i) }, [icon('close', 'app-icon app-icon--s')])
+        el('button', { type: 'button', class: 'sbb-mini-button', 'aria-label': t('ui.c.remove', { name: c.name }), title: t('ui.c.removeTitle'), click: remove(c.i) }, [icon('close', 'app-icon app-icon--s')])
       ])
     ]);
   };
 
-  if (ordered.length) body.append(el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, 'Startklar · empfohlene Reihenfolge'),
-    el('ol', { class: 'app-rows' }, ordered.map((c, n) => row(c, String(n + 1), serviceName(c.result.service)))));
-  if (pending.length) body.append(el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, 'Noch zu klären'),
-    el('ul', { class: 'app-rows' }, pending.map(c => row(c, '?', c.result.gates.join(' · '), true))));
+  if (ordered.length) body.append(el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, t('ui.c.ready')),
+    el('ol', { class: 'app-rows' }, ordered.map((c, n) => row(c, String(n + 1), serviceName(c.result.service, t)))));
+  if (pending.length) body.append(el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, t('ui.pending')),
+    el('ul', { class: 'app-rows' }, pending.map(c => row(c, '?', c.result.gates.map(k => t(k)).join(' · '), true))));
   // v0.3: Störungen und fremde Vorgänge – gespeichert zur Nachvollziehbarkeit, ohne Platz in der Reihenfolge.
-  if (excluded.length) body.append(el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, 'Nicht im Board'),
-    el('ul', { class: 'app-rows' }, excluded.map(c => row(c, '–', serviceName(c.result.service), true))));
+  if (excluded.length) body.append(el('h3', { class: 'sbb-title sbb-title--4 app-mt-4' }, t('ui.notInBoard')),
+    el('ul', { class: 'app-rows' }, excluded.map(c => row(c, '–', serviceName(c.result.service, t), true))));
 
   if (cases.length) {
     foot.append(el('div', { class: 'sbb-action-group sbb-action-group--end' }, confirmClear
-      ? [txt('Alle Fälle löschen?', 'sbb-text-s app-mb-0'), button('Abbrechen', () => { confirmClear = false; render(false); }, 'sbb-transparent-button'), button('Ja, löschen', () => { cases = []; savedCase = null; saved = false; confirmClear = false; saveCases(cases); render(false); }, 'sbb-secondary-button')]
-      : [button('Liste leeren', () => { confirmClear = true; render(false); }, 'sbb-transparent-button')]));
+      ? [txt(t('ui.c.clearAsk'), 'sbb-text-s app-mb-0'), button(t('ui.cancel'), () => { confirmClear = false; render(false); }, 'sbb-transparent-button'), button(t('ui.c.clearYes'), () => { cases = []; savedCase = null; saved = false; confirmClear = false; saveCases(cases); render(false); }, 'sbb-secondary-button')]
+      : [button(t('ui.c.clear'), () => { confirmClear = true; render(false); }, 'sbb-transparent-button')]));
   }
-  if (!storageAvailable()) foot.append(txt('Lokales Speichern ist nicht verfügbar. Die Liste gilt nur bis zum Schliessen oder Neuladen der Seite.', 'sbb-text-xs app-muted app-mt-4'));
+  if (!storageAvailable()) foot.append(txt(t('ui.c.noStorage'), 'sbb-text-xs app-muted app-mt-4'));
   // Scrollposition der Liste über Neuzeichnen hinweg halten; neuen bzw. bearbeiteten Fall sichtbar machen.
   body.scrollTop = keepScroll;
   const mark = body.querySelector('.is-new, .is-editing');
@@ -489,22 +497,22 @@ function poRow(service) {
   const label = serviceJiraLabel[service];
   if (!label) {   // Ausstieg: kein Label
     return el('div', { class: 'app-po app-po--nein' }, [
-      el('div', { class: 'app-po__main' }, [el('span', { class: 'app-label' }, 'PO einbeziehen?'), el('strong', { class: 'app-po__flag', 'data-test': 'po-flag' }, po.flag), txt(po.text, 'sbb-text-xs app-muted app-mb-0', { 'data-test': 'po-text' })]),
-      el('div', { class: 'app-jira-label' }, [el('span', { class: 'app-label' }, 'Jira-Label'), el('span', { class: 'app-jira-label__row sbb-text-xs app-muted', 'data-test': 'jira-label' }, 'kein Label – nicht im Board')])
+      el('div', { class: 'app-po__main' }, [el('span', { class: 'app-label' }, t('ui.po.title')), el('strong', { class: 'app-po__flag', 'data-test': 'po-flag' }, t('po.' + po.flag)), txt(tq(po.text), 'sbb-text-xs app-muted app-mb-0', { 'data-test': 'po-text' })]),
+      el('div', { class: 'app-jira-label' }, [el('span', { class: 'app-label' }, t('ui.po.jiraLabel')), el('span', { class: 'app-jira-label__row sbb-text-xs app-muted', 'data-test': 'jira-label' }, t('ui.po.noLabel'))])
     ]);
   }
   const code = el('code', { class: 'app-jira-label__code', 'data-test': 'jira-label' }, label);
-  const copy = el('button', { type: 'button', class: 'sbb-mini-button', 'aria-label': `Label ${label} kopieren`, title: 'Kopieren', click: async () => {
-    try { await navigator.clipboard.writeText(label); copy.classList.add('is-done'); copy.setAttribute('aria-label', 'Kopiert'); setTimeout(() => { copy.classList.remove('is-done'); copy.setAttribute('aria-label', `Label ${label} kopieren`); }, 1500); }
+  const copy = el('button', { type: 'button', class: 'sbb-mini-button', 'aria-label': t('ui.po.copy', { label }), title: t('ui.po.copyTitle'), click: async () => {
+    try { await navigator.clipboard.writeText(label); copy.classList.add('is-done'); copy.setAttribute('aria-label', t('ui.po.copied')); setTimeout(() => { copy.classList.remove('is-done'); copy.setAttribute('aria-label', t('ui.po.copy', { label })); }, 1500); }
     catch { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
   } }, [icon('copy', 'app-icon app-icon--s')]);
-  return el('div', { class: 'app-po app-po--' + po.flag.toLowerCase().replace('ä', 'ae') }, [
+  return el('div', { class: 'app-po app-po--' + { yes: 'ja', no: 'nein', clarify: 'klaeren' }[po.flag] }, [
     el('div', { class: 'app-po__main' }, [
-      el('span', { class: 'app-label' }, 'PO einbeziehen?'),
-      el('strong', { class: 'app-po__flag', 'data-test': 'po-flag' }, po.flag),
-      txt(po.text, 'sbb-text-xs app-muted app-mb-0', { 'data-test': 'po-text' })
+      el('span', { class: 'app-label' }, t('ui.po.title')),
+      el('strong', { class: 'app-po__flag', 'data-test': 'po-flag' }, t('po.' + po.flag)),
+      txt(tq(po.text), 'sbb-text-xs app-muted app-mb-0', { 'data-test': 'po-text' })
     ]),
-    el('div', { class: 'app-jira-label' }, [el('span', { class: 'app-label' }, 'Jira-Label'), el('span', { class: 'app-jira-label__row' }, [code, copy])])
+    el('div', { class: 'app-jira-label' }, [el('span', { class: 'app-label' }, t('ui.po.jiraLabel')), el('span', { class: 'app-jira-label__row' }, [code, copy])])
   ]);
 }
 
@@ -587,7 +595,7 @@ qrDialog?.addEventListener('close', () => { if (location.hash === '#handy') hist
 // Footer-Sprungziel #handy öffnet den QR-Dialog (auch von den Unterseiten aus).
 function followHash() {
   if (location.hash === '#handy' && qrDialog && !qrDialog.open) qrDialog.showModal();
-  if (location.hash === '#logik') location.replace('bewertungslogik.html');   // alter Link auf die frühere Erklärung
+  if (location.hash === '#logik') location.replace(pageHref('bewertungslogik'));   // alter Link auf die frühere Erklärung
 }
 window.addEventListener('hashchange', followHash);
 document.querySelectorAll('[data-public-url]').forEach(n => { n.textContent = PUBLIC_URL.replace('https://', '').replace('.io/', '.io/\u200B'); n.setAttribute('href', PUBLIC_URL); });
