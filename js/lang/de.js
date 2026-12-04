@@ -1,6 +1,5 @@
 // Deutsch – Referenzfassung (massgebend). Alle anderen Sprachen sind Übersetzungen dieser Datei; fehlt dort ein
-// Schlüssel, zeigt t() den deutschen Text. Nicht übersetzt werden: Prioritätsstufen, Kategorienamen (= Jira-Labels)
-// und der Name des Tools. {platzhalter} werden von t() ersetzt (pt = Aufwandsschwelle in Personentagen).
+// Schlüssel, zeigt t() den deutschen Text. Nicht übersetzt werden: Prioritätsstufen und Kategorienamen (= Jira-Labels). {platzhalter} werden von t() ersetzt (pt = Aufwandsschwelle in Personentagen).
 export default {
   // ---- Engine: Fragen, Begründungen, Hinweise, Kategorien, PO ----
   "q.production.title": "Ist ein produktiver Dienst ungeplant ausgefallen oder eingeschränkt?",
@@ -261,8 +260,11 @@ export default {
   "ui.po.copyTitle": "Kopieren",
   "ui.po.copied": "Kopiert",
   "ui.po.copy": "Label {label} kopieren",
+  "ui.noPriority": "Ohne Einstufung",
   "ui.language": "Sprache",
   // ---- Kopf-/Fusszeile, Dialog (HTML) ----
+  "chrome.name": "Priorisierungs-Assistent",
+  "chrome.ogAlt": "Priorisierungs-Assistent – Schritt für Schritt zur nachvollziehbaren Jira-Priorität",
   "chrome.home": "Priorisierungs-Assistent – Startseite",
   "chrome.prototype": "Workshop-Prototyp",
   "chrome.about": "Schritt für Schritt zu einer nachvollziehbaren Jira-Priorität und Kategorie. Keine Jira-Anbindung – gespeicherte Fälle bleiben in deinem Browser.",

@@ -1,4 +1,5 @@
 // Gemeinsame Darstellungsbausteine (Assistent und Erklärseiten). Enthält keine Bewertungsregeln.
+import { t } from './i18n.js';
 // ---------- DOM-Helfer ----------
 export function el(tag, props = {}, content = '') {
   const out = document.createElement(tag);
@@ -31,4 +32,4 @@ export function prioIcon(priority) {
 }
 
 // Lyne: <sbb-chip-label> – Prioritätsfarben sind app-spezifisch
-export const chip = (priority, extra = {}) => el('span', { class: 'sbb-chip-label app-prio app-prio--' + (priority ? priority.toLowerCase() : 'none'), ...extra }, [prioIcon(priority), priority || 'Ohne Einstufung']);
+export const chip = (priority, extra = {}) => el('span', { class: 'sbb-chip-label app-prio app-prio--' + (priority ? priority.toLowerCase() : 'none'), ...extra }, [prioIcon(priority), priority || t('ui.noPriority')]);

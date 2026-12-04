@@ -1,6 +1,6 @@
 // English – translated from the German reference (js/lang/de.js). The German version is authoritative.
-// Not translated: priority levels (Blocker … Trivial), category names (Sofort, Fester Termin, Standard, Langfristig –
-// they are the Jira labels the team filters by) and the name of the tool. Same keys as de.js (checked by test/docs.test.mjs).
+// Not translated: priority levels (Blocker … Trivial) and category names (Sofort, Fester Termin, Standard, Langfristig –
+// they are the Jira labels the team filters by). Same keys as de.js (checked by test/docs.test.mjs).
 export default {
   // ---- Engine: questions, reasons, alerts, categories, PO ----
   "q.production.title": "Is a production service down or degraded unexpectedly?",
@@ -261,9 +261,12 @@ export default {
   "ui.po.copyTitle": "Copy",
   "ui.po.copied": "Copied",
   "ui.po.copy": "Copy label {label}",
+  "ui.noPriority": "No level",
   "ui.language": "Language",
   // ---- Header, footer, dialog (HTML) ----
-  "chrome.home": "Priorisierungs-Assistent – home",
+  "chrome.name": "Prioritisation Assistant",
+  "chrome.ogAlt": "Prioritisation Assistant – step by step to a traceable Jira priority",
+  "chrome.home": "Prioritisation Assistant – home",
   "chrome.prototype": "Workshop prototype",
   "chrome.about": "Step by step to a traceable Jira priority and category. No Jira connection – saved items stay in your browser.",
   "chrome.site": "Site",
@@ -284,7 +287,7 @@ export default {
   "chrome.toApp": "To the assistant",
   "chrome.qrTitle": "Open on your phone",
   "chrome.close": "Close",
-  "chrome.qrAlt": "QR code for the Priorisierungs-Assistent",
+  "chrome.qrAlt": "QR code for the Prioritisation Assistant",
   "chrome.qrText": "Scan the code, then choose «Add to Home Screen» in the browser. The comparison list stays on the respective device.",
   "chrome.description": "Step by step to a traceable Jira priority and handling recommendation. Workshop prototype, not an official guideline.",
   // ---- Explanation pages: tables (js/logic-page.js, js/models-page.js) ----

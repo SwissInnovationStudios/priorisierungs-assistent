@@ -1,7 +1,7 @@
 // Mehrsprachigkeit. Deutsch ist die Referenz (massgebende Fassung); EN/FR/IT sind Übersetzungen.
 // Reihenfolge der Spracherkennung: ?lang=… in der Adresse → gespeicherte Wahl → Browsersprache → Deutsch.
 // Nicht übersetzt werden: Prioritätsstufen (Blocker … Trivial), Kategorienamen (Sofort, Fester Termin, Standard,
-// Langfristig – sie entsprechen den Jira-Labels) und der Name des Tools.
+// Langfristig – sie entsprechen den Jira-Labels). Der Name des Tools wird übersetzt (chrome.name).
 import de from './lang/de.js';
 
 export const LANGS = ['de', 'en', 'fr', 'it'];
@@ -67,8 +67,10 @@ export async function initI18n() {
 // Sprachwahl im Kopf: <select data-lang-select>. Wechsel speichert die Wahl und lädt die Seite in der neuen Sprache
 // (Unterseiten wechseln auf ihre Sprachvariante; der laufende Entwurf des Assistenten bleibt erhalten).
 function mountSelector() {
+  // Auf schmalen Bildschirmen nur das Kürzel (DE/EN/…), damit der Kopf nicht umbricht.
+  const narrow = matchMedia('(max-width: 36rem)').matches;
   document.querySelectorAll('select[data-lang-select]').forEach(sel => {
-    sel.replaceChildren(...LANGS.map(l => Object.assign(document.createElement('option'), { value: l, textContent: LANG_NAMES[l], selected: l === lang })));
+    sel.replaceChildren(...LANGS.map(l => Object.assign(document.createElement('option'), { value: l, textContent: narrow ? l.toUpperCase() : LANG_NAMES[l], selected: l === lang })));
     sel.setAttribute('aria-label', t('ui.language'));
     sel.addEventListener('change', () => switchLang(sel.value));
   });
